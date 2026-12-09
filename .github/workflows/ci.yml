@@ -1,0 +1,24 @@
+name: CI
+
+# Deterministic checks only. No step calls a model or needs credentials.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: sudo apt-get update && sudo apt-get install -y ripgrep
+      - run: uv sync --locked
+      - run: uv run ruff check src tests
+      - run: uv run ruff format --check src tests
+      - run: uv run mypy src
+      - run: uv run pytest
+      - name: Browser integration (real clauz3 UI, fake coder)
+        run: |
+          uv run playwright install --with-deps chromium
+          CLAUZ3_BENCHMARK_BROWSER_TESTS=1 uv run pytest tests/test_browser_integration.py
