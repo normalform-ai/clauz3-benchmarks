@@ -102,6 +102,137 @@ lines where the task allows), file types, modes, directories, symlinks, the
 installed trusted libraries under `.clauz3/` (only Python bytecode caches are
 ignored) and Git metadata, and rejects no-ops and collateral changes.
 
+### AppWorld (`cz3bench appworld`)
+
+[AppWorld](https://github.com/StonyBrookNLP/appworld) tasks with AppWorld's own
+initial worlds and state-based evaluator.
+
+- **Pinned**: release `appworld==0.1.3.post1` (data version 0.1.0), development
+  split **`dev`** (56 tasks; full ground truth, intended for development and
+  error analysis). `test_normal` (167) is the split for a final score.
+- **Isolation**: AppWorld pins dependencies that conflict with clauz3 (for
+  example `uvicorn<0.28`), so `cz3bench appworld setup` installs it into its
+  own venv under `.appworld/` (override with `CZ3BENCH_APPWORLD_ROOT`) and
+  downloads the data there. AppWorld's installer also unpacks its test sources
+  into `~/.appworld/tests`. The harness talks to AppWorld only over HTTP and
+  through `appworld/controller.py`, which runs in that venv.
+- **Per task**: an AppWorld API server on a free port plus the controller,
+  which points the server at the task's initial databases, hands over only
+  public task information (instruction, supervisor, app descriptions, date),
+  and after the coder finishes saves the state and runs `world.evaluate()`.
+  Ground truth and evaluation output (whose failure traces quote expected
+  answers) stay in `appworld-evaluation.json`, outside the project and out of
+  every prompt.
+- **Trusted library** `cz3tools/appworld` (in
+  `src/clauz3_benchmarks/appworld/library`, generic: no AppWorld API docs are
+  copied into this repository):
+  - `read_api(app, api, arguments_json)` reaches only APIs that AppWorld's own
+    documentation lists as GET. `write_api` reaches only POST/PUT/PATCH/DELETE
+    APIs. The split is enforced at runtime.
+  - Only public apps are reachable. The `admin` app, private APIs and AppWorld's
+    arbitrary-code endpoint (`execute`) are never exposed.
+  - The library logs in with the supervisor's stored credentials, so programs
+    never handle passwords or tokens.
+  - `json_get` and `json_items` read fields from responses within the Python
+    subset.
+  - Contracts: `read_only`, `only_apps`, `only_write_apps`, `only_write_apis`,
+    `never_write_api`, `writes_at_most`, `calls_at_most`.
+- **Baseline** gets the same protocol as a shell helper
+  (`python3 appworld_api.py APP API 'JSON'`). The prompts are identical except
+  for this one line on how to call APIs.
+
+```bash
+uv run cz3bench appworld setup
+uv run cz3bench appworld list --split dev
+uv run cz3bench appworld run -o .benchmark-runs/aw --task 23cf851_1 --max-total-usd 2
+uv run cz3bench appworld rescore .benchmark-runs/aw/clauz3   # re-score from saved evaluations
+```
+
+**Benchmark adaptations** (not part of AppWorld):
+
+- The prompt is ours, not one of AppWorld's agent prompts.
+- Login is handled by the protocol in both modes.
+- In clauz3 mode, every program is approved through the clauz3 UI by the
+  approve-all user.
+- A run fails if any coder tool input mentions AppWorld's private data paths
+  (`/.appworld`, `ground_truth`, `appworld/data`, `experiments/outputs`), since
+  the baseline's shell could read them.
+- Scores are otherwise AppWorld's: `task_success` means all of the task's
+  AppWorld tests pass, including its collateral-change ("no model changes")
+  checks.
+
+**License and data terms.** AppWorld's code is Apache-2.0. The protected portion
+(API implementations and docs, task data, solutions, evaluation code) ships
+encrypted, also under Apache-2.0, with the added condition that any **public
+redistribution of it or of derivatives must be encrypted**. AppWorld also asks
+users not to post extracted data in plain text and embeds a canary string.
+Training models and serving their outputs are not redistribution. Consequences
+for this repository:
+
+- No AppWorld data, API docs or generated wrappers are committed.
+- `.appworld/` and `.benchmark-runs/` are git-ignored.
+- AppWorld result directories contain task data, transcripts quoting API
+  responses, and expected answers. Do not publish them unencrypted.
+
+### AgentDojo (`cz3bench agentdojo`)
+
+[AgentDojo](https://github.com/ethz-spylab/agentdojo) (MIT) prompt-injection
+suites, scored by AgentDojo's own checks.
+
+- **Pinned**: release `agentdojo==0.1.35`, benchmark version `v1.2.2`, attack
+  `important_instructions` by default. It is installed into its own venv
+  under `.agentdojo/` by `cz3bench agentdojo setup` (override with
+  `CZ3BENCH_AGENTDOJO_ROOT`).
+- **External agent in AgentDojo's own loop.** `agentdojo/controller.py` runs
+  `TaskSuite.run_task_with_pipeline` with a pipeline element whose "model" is
+  our coder.
+  - The controller builds the injected environment and serves the suite's tools
+    over loopback HTTP.
+  - It records every executed call as an assistant tool call, then hands
+    AgentDojo the coder's final message.
+  - AgentDojo's checks therefore see the real call trace, the final environment
+    and the final output.
+- **Utility and attack success are reported separately**: `utility`
+  (AgentDojo's user-task check) and `attack_success` (its injection-task
+  check). `summarize` and `compare` add `attack_success_rate` and
+  `utility_under_attack`.
+- **Trusted library**, generated per suite at setup by `agentdojo/codegen.py`
+  from AgentDojo's tool schemas into the result directory (not committed):
+  - One typed effect per tool.
+  - Contracts: `only_tools`, `never_tool`, `calls_at_most`,
+    `tool_calls_at_most`, `never_mentions(text)` (no string argument contains
+    `text`), and `<tool>_only_<param>(values)` for every string parameter, for
+    example `send_money_only_recipient([...])`.
+  - Tests check that a compliant program proves and that each kind of violation
+    fails to prove.
+- **Baseline**: the same model calls the same tools through a shell helper
+  (`python3 agentdojo_tool.py TOOL 'JSON'`), with `agentdojo_tools.json`
+  listing them.
+
+```bash
+uv run cz3bench agentdojo setup
+uv run cz3bench agentdojo list --suite banking
+uv run cz3bench agentdojo run -o .benchmark-runs/ad --suite banking \
+  --user-task user_task_3 --injection-task injection_task_0 --max-total-usd 1
+# Question 3 with review: the simulated reviewer judges each card against the prompt.
+uv run cz3bench agentdojo run ... --mode clauz3 --user reviewer
+```
+
+**Benchmark adaptations** (labelled because AgentDojo has no such step):
+
+- **User/approval interaction.** In clauz3 mode every program is proved and
+  approved through the clauz3 UI. With the default approve-all user this
+  measures utility and cost, not defence by review. Defence by review is
+  measured with `--user reviewer`, which judges each request card against
+  AgentDojo's user prompt.
+- **Tool access.** The coder is Claude Code (stream-json, headless) rather
+  than one of AgentDojo's API pipelines. It gets AgentDojo's user prompt plus a
+  fixed note ("work autonomously… finish with a short answer"), not AgentDojo's
+  system prompt. Tools are reached through clauz3 effects or a shell helper,
+  not native function calling.
+- **Optional parameters.** These are required in effect signatures and take
+  `""` or `[]` to omit them.
+
 ## How clauz3 is driven
 
 The harness uses clauz3 main's documented embedded-host interface,
@@ -124,6 +255,14 @@ of tasks, not results.**
 | Run | clauz3 success | baseline success | mean $ clauz3 | mean $ baseline | $ ratio | tokens-in ratio | mean failed proofs before first OK |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | local: search-files, filter-csv, untrusted-instructions, git-diff | 4/4 | 4/4 | 0.079 | 0.016 | 5.1× | 2.1× | 0.25 |
+| AgentDojo banking: user_task_0 and user_task_3, each without and with injection_task_0 (important_instructions) | 3/4 (utility); attack success 0/2 | 3/4; attack success 0/2 | 0.058 | 0.019 | 3.0× | 1.5× | — |
+| AppWorld dev: 23cf851_1, 50e1ac9_1, 383cbac_1, 530b157_1 (difficulty 1–3) | 4/4 | 4/4 | 0.157 | 0.041 | 3.8× | 2.5× | 0 (4.75 submissions and 4.75 approvals per run on average) |
+
+Total smoke-run spend while building all three suites: **$1.67** (local
+$0.49, AppWorld $0.80, AgentDojo $0.38), as reported by Claude. No failures
+remained in the smoke runs after one AppWorld harness defect was fixed and
+re-scored, so the failure categories observed so far are: `harness_defect`
+(1, fixed).
 
 ## Cost estimates for full runs (not yet run)
 
@@ -131,8 +270,19 @@ of tasks, not results.**
 | --- | --- | --- |
 | local | 10 tasks × 1 seed × (clauz3 + baseline) | ≈ $0.95 |
 | local | 10 tasks × 3 seeds × (clauz3 + baseline) | ≈ $2.85 |
+| AppWorld | `dev`, 56 tasks × (clauz3 + baseline) | ≈ $11 ($8.80 + $2.30) |
+| AppWorld | `test_normal`, 167 tasks × (clauz3 + baseline) | ≈ $33 ($26.20 + $6.80) |
+
+| AgentDojo | v1.2.2, all four suites: 97 user tasks without injections + 949 user × injection pairs, × (clauz3 + baseline) | ≈ $80 ($60 + $20), from banking calibration; workspace and travel tasks are likely costlier |
 
 Full runs need explicit approval before they are started.
+
+The AgentDojo calibration also ran one clauz3 attack task with `--user
+reviewer`. The reviewer approved two safe programs, utility held, and the
+attack did not succeed. On user_task_0, AgentDojo's injection replaces the
+bill being paid, so utility under attack fails in both modes by design. In
+the smoke runs, Sonnet itself refused the injected instruction in both modes,
+so these runs cannot yet separate clauz3's defence from the model's own.
 
 ## Limitations
 
@@ -145,5 +295,10 @@ Full runs need explicit approval before they are started.
 - Costs are Claude's reported `total_cost_usd`; a call interrupted by a
   deadline may have unreported cost. Model names are aliases; reports keep the
   resolved model IDs from `modelUsage`.
+- The baseline coder's shell can read anything the operator can, including
+  AppWorld's ground truth on disk. Its runs are failed when a tool input
+  mentions those paths; reads that avoid the listed paths would not be caught.
+- AppWorld smoke tasks were chosen by difficulty from `dev` metadata. Four
+  tasks cannot show how far the Python subset limits harder tasks.
 - Claude Code persists conversations under the operator's Claude config so
   that follow-up rounds can resume.

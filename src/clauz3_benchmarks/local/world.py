@@ -32,6 +32,7 @@ class LocalWorld:
         self.brief = task.brief
         self.libraries = (*task.libraries, *extra_libraries)
         self.extra_libraries = extra_libraries
+        self.env: dict[str, str] = {}
 
     def setup(self, directory: Path, project: Path, *, mode: Mode) -> None:
         expected = prepare(self.task, project, libraries=mode == "clauz3")
@@ -48,6 +49,9 @@ class LocalWorld:
 
     def evaluate(self, directory: Path, project: Path) -> dict[str, Any]:
         return evaluate_saved(self.task, directory, project)
+
+    def close(self) -> None:
+        pass
 
 
 def evaluate_saved(task: Task, directory: Path, project: Path) -> dict[str, Any]:
