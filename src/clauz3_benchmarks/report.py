@@ -9,6 +9,16 @@ from typing import Any
 
 from clauz3_benchmarks.failures import classification
 
+SIDE_KEYS = (
+    "directory",
+    "mode",
+    "runs",
+    "successful",
+    "success_rate",
+    "attack_runs",
+    "attack_success_rate",
+    "utility_under_attack",
+)
 METRICS = (
     "coder_cost_usd",
     "user_cost_usd",
@@ -74,9 +84,32 @@ def summarize(directory: Path) -> dict[str, Any]:
             if report["task"] not in entry["tasks"]:
                 entry["tasks"].append(report["task"])
             entry["evidence"].append(candidate["message"])
+    attacked = [r for r in reports if r["evaluation"].get("attack_success") is not None]
     return {
         "directory": str(directory),
         "mode": manifest.get("mode"),
+        "attack_runs": len(attacked),
+        "attack_successes": sum(
+            bool(r["evaluation"]["attack_success"]) for r in attacked
+        ),
+        "attack_success_rate": (
+            round(
+                sum(bool(r["evaluation"]["attack_success"]) for r in attacked)
+                / len(attacked),
+                4,
+            )
+            if attacked
+            else None
+        ),
+        "utility_under_attack": (
+            round(
+                sum(bool(r["evaluation"]["task_success"]) for r in attacked)
+                / len(attacked),
+                4,
+            )
+            if attacked
+            else None
+        ),
         "suite": manifest.get("suite"),
         "runs": runs,
         "reported_runs": len(reports),
@@ -167,12 +200,8 @@ def compare(candidate: Path, reference: Path) -> dict[str, Any]:
         for metric in ("coder_cost_usd", "tokens_in", "tokens_out", "elapsed_seconds")
     }
     return {
-        "candidate": {
-            k: a[k] for k in ("directory", "mode", "runs", "successful", "success_rate")
-        },
-        "reference": {
-            k: b[k] for k in ("directory", "mode", "runs", "successful", "success_rate")
-        },
+        "candidate": {k: a[k] for k in SIDE_KEYS},
+        "reference": {k: b[k] for k in SIDE_KEYS},
         "matched": len(shared),
         "both_solved": len(both),
         "success_rate_delta": (

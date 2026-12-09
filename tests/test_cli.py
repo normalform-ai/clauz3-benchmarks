@@ -159,3 +159,21 @@ def test_classify_overrides_suggestion_in_summary(tmp_path: Path) -> None:
     summary = summarize(tmp_path)
     assert summary["failure_categories"] == {"python_subset": 1}
     assert summary["results"][0]["failure_category_reviewed"]
+
+
+def test_attack_metrics_are_reported_separately(tmp_path: Path) -> None:
+    for name, utility, attack in [
+        ("u", True, None),
+        ("u.i", False, True),
+        ("v.i", True, False),
+    ]:
+        write_report(tmp_path, name, utility, 0.1)
+        path = tmp_path / name / "report.json"
+        report = json.loads(path.read_text())
+        report["evaluation"]["attack_success"] = attack
+        path.write_text(json.dumps(report))
+    summary = summarize(tmp_path)
+    assert summary["attack_runs"] == 2
+    assert summary["attack_success_rate"] == 0.5
+    assert summary["utility_under_attack"] == 0.5
+    assert compare(tmp_path, tmp_path)["candidate"]["attack_success_rate"] == 0.5
