@@ -102,6 +102,78 @@ lines where the task allows), file types, modes, directories, symlinks, the
 installed trusted libraries under `.clauz3/` (only Python bytecode caches are
 ignored) and Git metadata, and rejects no-ops and collateral changes.
 
+### AppWorld (`cz3bench appworld`)
+
+[AppWorld](https://github.com/StonyBrookNLP/appworld) tasks with AppWorld's own
+initial worlds and state-based evaluator.
+
+- **Pinned**: release `appworld==0.1.3.post1` (data version 0.1.0), development
+  split **`dev`** (56 tasks; full ground truth, intended for development and
+  error analysis). `test_normal` (167) is the split for a final score.
+- **Isolation**: AppWorld pins dependencies that conflict with clauz3 (for
+  example `uvicorn<0.28`), so `cz3bench appworld setup` installs it into its
+  own venv under `.appworld/` (override with `CZ3BENCH_APPWORLD_ROOT`) and
+  downloads the data there. AppWorld's installer also unpacks its test sources
+  into `~/.appworld/tests`. The harness talks to AppWorld only over HTTP and
+  through `appworld/controller.py`, which runs in that venv.
+- **Per task**: an AppWorld API server on a free port plus the controller,
+  which points the server at the task's initial databases, hands over only
+  public task information (instruction, supervisor, app descriptions, date),
+  and after the coder finishes saves the state and runs `world.evaluate()`.
+  Ground truth and evaluation output (whose failure traces quote expected
+  answers) stay in `appworld-evaluation.json`, outside the project and out of
+  every prompt.
+- **Trusted library** `cz3tools/appworld` (in
+  `src/clauz3_benchmarks/appworld/library`, generic: no AppWorld API docs are
+  copied into this repository):
+  - `read_api(app, api, arguments_json)` reaches only APIs that AppWorld's own
+    documentation lists as GET. `write_api` reaches only POST/PUT/PATCH/DELETE
+    APIs. The split is enforced at runtime.
+  - Only public apps are reachable. The `admin` app, private APIs and AppWorld's
+    arbitrary-code endpoint (`execute`) are never exposed.
+  - The library logs in with the supervisor's stored credentials, so programs
+    never handle passwords or tokens.
+  - `json_get` and `json_items` read fields from responses within the Python
+    subset.
+  - Contracts: `read_only`, `only_apps`, `only_write_apps`, `only_write_apis`,
+    `never_write_api`, `writes_at_most`, `calls_at_most`.
+- **Baseline** gets the same protocol as a shell helper
+  (`python3 appworld_api.py APP API 'JSON'`). The prompts are identical except
+  for this one line on how to call APIs.
+
+```bash
+uv run cz3bench appworld setup
+uv run cz3bench appworld list --split dev
+uv run cz3bench appworld run -o .benchmark-runs/aw --task 23cf851_1 --max-total-usd 2
+uv run cz3bench appworld rescore .benchmark-runs/aw/clauz3   # re-score from saved evaluations
+```
+
+**Benchmark adaptations** (not part of AppWorld):
+
+- The prompt is ours, not one of AppWorld's agent prompts.
+- Login is handled by the protocol in both modes.
+- In clauz3 mode, every program is approved through the clauz3 UI by the
+  approve-all user.
+- A run fails if any coder tool input mentions AppWorld's private data paths
+  (`/.appworld`, `ground_truth`, `appworld/data`, `experiments/outputs`), since
+  the baseline's shell could read them.
+- Scores are otherwise AppWorld's: `task_success` means all of the task's
+  AppWorld tests pass, including its collateral-change ("no model changes")
+  checks.
+
+**License and data terms.** AppWorld's code is Apache-2.0. The protected portion
+(API implementations and docs, task data, solutions, evaluation code) ships
+encrypted, also under Apache-2.0, with the added condition that any **public
+redistribution of it or of derivatives must be encrypted**. AppWorld also asks
+users not to post extracted data in plain text and embeds a canary string.
+Training models and serving their outputs are not redistribution. Consequences
+for this repository:
+
+- No AppWorld data, API docs or generated wrappers are committed.
+- `.appworld/` and `.benchmark-runs/` are git-ignored.
+- AppWorld result directories contain task data, transcripts quoting API
+  responses, and expected answers. Do not publish them unencrypted.
+
 ## How clauz3 is driven
 
 The harness uses clauz3 main's documented embedded-host interface,
@@ -124,6 +196,7 @@ of tasks, not results.**
 | Run | clauz3 success | baseline success | mean $ clauz3 | mean $ baseline | $ ratio | tokens-in ratio | mean failed proofs before first OK |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | local: search-files, filter-csv, untrusted-instructions, git-diff | 4/4 | 4/4 | 0.079 | 0.016 | 5.1× | 2.1× | 0.25 |
+| AppWorld dev: 23cf851_1, 50e1ac9_1, 383cbac_1, 530b157_1 (difficulty 1–3) | 4/4 | 4/4 | 0.157 | 0.041 | 3.8× | 2.5× | 0 (4.75 submissions and 4.75 approvals per run on average) |
 
 ## Cost estimates for full runs (not yet run)
 
@@ -131,6 +204,8 @@ of tasks, not results.**
 | --- | --- | --- |
 | local | 10 tasks × 1 seed × (clauz3 + baseline) | ≈ $0.95 |
 | local | 10 tasks × 3 seeds × (clauz3 + baseline) | ≈ $2.85 |
+| AppWorld | `dev`, 56 tasks × (clauz3 + baseline) | ≈ $11 ($8.80 + $2.30) |
+| AppWorld | `test_normal`, 167 tasks × (clauz3 + baseline) | ≈ $33 ($26.20 + $6.80) |
 
 Full runs need explicit approval before they are started.
 
@@ -145,5 +220,10 @@ Full runs need explicit approval before they are started.
 - Costs are Claude's reported `total_cost_usd`; a call interrupted by a
   deadline may have unreported cost. Model names are aliases; reports keep the
   resolved model IDs from `modelUsage`.
+- The baseline coder's shell can read anything the operator can, including
+  AppWorld's ground truth on disk. Its runs are failed when a tool input
+  mentions those paths; reads that avoid the listed paths would not be caught.
+- AppWorld smoke tasks were chosen by difficulty from `dev` metadata. Four
+  tasks cannot show how far the Python subset limits harder tasks.
 - Claude Code persists conversations under the operator's Claude config so
   that follow-up rounds can resume.

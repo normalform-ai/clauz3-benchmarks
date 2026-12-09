@@ -21,6 +21,11 @@ from clauz3_benchmarks.suite import check_browser, run_suite
 app = typer.Typer(no_args_is_help=True, help=__doc__)
 local_app = typer.Typer(no_args_is_help=True, help="The ten-task local file/Git suite.")
 app.add_typer(local_app, name="local")
+appworld_app = typer.Typer(
+    no_args_is_help=True,
+    help="AppWorld tasks (isolated AppWorld install, its own evaluator).",
+)
+app.add_typer(appworld_app, name="appworld")
 
 
 def emit(value: Any) -> None:
@@ -189,3 +194,95 @@ def classify_command(
     if category not in CATEGORIES:
         raise typer.BadParameter(f"choose from {CATEGORIES}")
     emit(classify(directory, category, note))
+
+
+@appworld_app.command("setup")
+def appworld_setup() -> None:
+    """Install the pinned AppWorld release in its own venv and download its data."""
+    from clauz3_benchmarks.appworld.setup import AppWorldInstall
+
+    install = AppWorldInstall.default()
+    install.ensure()
+    typer.echo(f"AppWorld ready at {install.root}")
+
+
+@appworld_app.command("list")
+def appworld_list(split: str = "dev") -> None:
+    """List task ids of a split (no instructions, answers or model calls)."""
+    from clauz3_benchmarks.appworld.setup import AppWorldInstall
+
+    emit(AppWorldInstall.default().task_ids(split))
+
+
+@appworld_app.command("run")
+def appworld_run(
+    output: OutputOption,
+    split: Annotated[str, typer.Option(help="AppWorld split.")] = "dev",
+    task: Annotated[
+        list[str] | None, typer.Option(help="Task id (repeatable).")
+    ] = None,
+    limit: Annotated[
+        int | None, typer.Option(min=1, help="Only the first N tasks of the split.")
+    ] = None,
+    mode: ModeOption = None,
+    model: ModelOption = "sonnet",
+    user: UserOption = "approve-all",
+    user_model: str = "haiku",
+    timeout: Annotated[float, typer.Option(min=1)] = 600,
+    coder_budget: BudgetOption = 3.0,
+    user_budget: BudgetOption = 1.0,
+    max_rounds: Annotated[int, typer.Option(min=1)] = 3,
+    max_total_usd: CapOption = 5.0,
+    headed: bool = False,
+) -> None:
+    """Run paid live AppWorld sessions: clauz3 (UI approvals) and/or the baseline."""
+    from clauz3_benchmarks.appworld.setup import AppWorldInstall
+    from clauz3_benchmarks.appworld.world import SUITE, AppWorldWorld
+
+    install = AppWorldInstall.default()
+    if not install.ready():
+        raise typer.BadParameter(
+            "AppWorld is not set up; run `cz3bench appworld setup`"
+        )
+    ids = install.task_ids(split)
+    for name in task or []:
+        if name not in ids:
+            raise typer.BadParameter(f"task {name!r} is not in split {split!r}")
+    selected = task or ids[:limit] if limit else task or ids
+    modes = _modes(mode)
+    if "clauz3" in modes:
+        check_browser(headed)
+    config = _config(
+        model=model,
+        user=user,
+        user_model=user_model,
+        timeout=timeout,
+        coder_budget=coder_budget,
+        user_budget=user_budget,
+        max_rounds=max_rounds,
+        headed=headed,
+    )
+    result = run_suite(
+        lambda: [AppWorldWorld(t, install) for t in selected],
+        output.resolve(),
+        config,
+        modes,
+        suite=f"{SUITE}/{split}",
+        max_total_usd=max_total_usd,
+        echo=typer.echo,
+    )
+    typer.echo(f"Spent ${result['spent_usd']:.2f}; reports under {output}")
+
+
+@appworld_app.command("rescore")
+def appworld_rescore(
+    directory: Annotated[
+        Path, typer.Argument(help="A mode directory, e.g. RESULTS/clauz3.")
+    ],
+) -> None:
+    """Recompute scores from saved AppWorld evaluations (no model or AppWorld calls)."""
+    from clauz3_benchmarks.appworld.world import rescore
+
+    for path in sorted(directory.glob("*/appworld-evaluation.json")):
+        report = rescore(path.parent)
+        typer.echo(f"{report['task']}: {'PASS' if report['success'] else 'FAIL'}")

@@ -76,10 +76,14 @@ class World(Protocol):
     task_id: str
     brief: str
     libraries: tuple[str, ...]
+    # Extra environment for the coder (and, in clauz3 mode, its effects).
+    env: dict[str, str]
 
     def setup(self, directory: Path, project: Path, *, mode: Mode) -> None: ...
 
     def evaluate(self, directory: Path, project: Path) -> dict[str, Any]: ...
+
+    def close(self) -> None: ...
 
 
 def write_json(path: Path, value: object) -> None:
@@ -209,7 +213,7 @@ class Session:
         self.config = config
         self.mode = mode
         self.browser = browser
-        self.env = base_env(directory)
+        self.env = {**base_env(directory), **world.env}
         self.started = time.monotonic()
         self.deadline = self.started + config.timeout
         self.user = make_user(config, directory, world.brief, self.deadline)
@@ -371,30 +375,33 @@ def run_task(
     directory.mkdir(parents=True, exist_ok=False)
     directory.chmod(0o700)
     project = directory / "project"
-    world.setup(directory, project, mode=mode)
-    write_json(
-        directory / "manifest.json",
-        {
-            "suite": world.suite,
-            "task": world.task_id,
-            "mode": mode,
-            "config": asdict(config),
-            "brief": world.brief,
-            "libraries": world.libraries if mode == "clauz3" else [],
-        },
-    )
-    session = Session(world, directory, project, config, mode, browser)
-    error: str | None = None
-    interrupted = False
     try:
-        error = session.converse()
-    except KeyboardInterrupt:
-        error = "operator interrupted the run"
-        interrupted = True
-    except Exception as exc:  # noqa: BLE001 - a failed run is evidence, never skipped
-        error = f"{type(exc).__name__}: {exc}"
-    session.recover_interrupted()
-    evaluation = world.evaluate(directory, project)
+        world.setup(directory, project, mode=mode)
+        write_json(
+            directory / "manifest.json",
+            {
+                "suite": world.suite,
+                "task": world.task_id,
+                "mode": mode,
+                "config": asdict(config),
+                "brief": world.brief,
+                "libraries": world.libraries if mode == "clauz3" else [],
+            },
+        )
+        session = Session(world, directory, project, config, mode, browser)
+        error: str | None = None
+        interrupted = False
+        try:
+            error = session.converse()
+        except KeyboardInterrupt:
+            error = "operator interrupted the run"
+            interrupted = True
+        except Exception as exc:  # noqa: BLE001 - a failed run is evidence, never skipped
+            error = f"{type(exc).__name__}: {exc}"
+        session.recover_interrupted()
+        evaluation = world.evaluate(directory, project)
+    finally:
+        world.close()
     write_json(directory / "user.json", session.user.calls)
     write_json(directory / "approvals.json", session.decisions)
     success = (

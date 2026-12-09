@@ -210,27 +210,31 @@ def compare(candidate: Path, reference: Path) -> dict[str, Any]:
 def estimate(directories: list[Path], tasks: int, seeds: int = 1) -> dict[str, Any]:
     """Estimate a full run's cost from calibration runs' mean cost per task.
 
-    Each directory is one mode's calibration run; the estimate sums the modes.
+    Directories are pooled by their mode (from ``run.json``; the directory
+    name otherwise), and the estimate sums the modes.
 
     >>> import tempfile
     >>> d = Path(tempfile.mkdtemp()) / "m"; (d / "t").mkdir(parents=True)
     >>> _ = (d / "t/report.json").write_text(json.dumps({"task": "t", "seed": 0,
     ...     "success": True, "error": None, "evaluation": {"task_success": True},
     ...     "coder_cost_usd": 0.5, "user_cost_usd": 0.1, "cost_complete": True}))
-    >>> estimate([d], tasks=10)["total_usd"]
+    >>> estimate([d, d], tasks=10)["total_usd"]
     6.0
     """
-    modes = []
+    pooled: dict[str, list[dict[str, Any]]] = {}
     for directory in directories:
-        summary = summarize(directory)
-        per_task = (summary["means"]["coder_cost_usd"] or 0) + (
-            summary["means"]["user_cost_usd"] or 0
+        mode = summarize(directory)["mode"] or directory.name
+        pooled.setdefault(mode, []).extend(load_reports(directory))
+    modes: list[dict[str, Any]] = []
+    for mode, reports in pooled.items():
+        per_task = mean(
+            float(r.get("coder_cost_usd") or 0) + float(r.get("user_cost_usd") or 0)
+            for r in reports
         )
         modes.append(
             {
-                "directory": str(directory),
-                "mode": summary["mode"],
-                "calibration_runs": summary["reported_runs"],
+                "mode": mode,
+                "calibration_runs": len(reports),
                 "mean_cost_per_task_usd": round(per_task, 4),
                 "estimated_usd": round(per_task * tasks * seeds, 2),
             }
