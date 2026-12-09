@@ -1,0 +1,13 @@
+schema_version: 1
+name: appworld
+title: AppWorld apps
+summary: >-
+  Call AppWorld's simulated apps (Spotify, Venmo, Gmail, ...) with contracts on
+  which apps are used and which mutating APIs are called.
+description: |
+  Benchmark library for the AppWorld adapter in clauz3-benchmarks. Effects
+  call the public APIs of a running AppWorld API server, split into read-only
+  (GET) and mutating calls, and log in with the supervisor's stored
+  credentials automatically. Contracts bound which apps and APIs may be
+  called and how many changes a program makes. AppWorld's arbitrary-code
+  endpoint is never exposed.

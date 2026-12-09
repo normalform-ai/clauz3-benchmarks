@@ -1,0 +1,47 @@
+[project]
+name = "clauz3-benchmarks"
+version = "0.1.0"
+description = "Utility, token cost and adversarial robustness benchmarks for clauz3 agents"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "clauz3",
+    "playwright>=1.48",
+    "typer>=0.16",
+]
+
+[project.scripts]
+cz3bench = "clauz3_benchmarks.cli:app"
+
+[tool.uv.sources]
+# Pinned revision of normalform-ai/clauz3 main; bump deliberately.
+clauz3 = { git = "https://github.com/normalform-ai/clauz3", rev = "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f" }
+
+[dependency-groups]
+dev = [
+    "mypy>=1.15",
+    "pytest>=8.3",
+    "ruff>=0.11",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/clauz3_benchmarks"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "src"]
+addopts = "--doctest-modules --ignore-glob=*/controller.py --ignore-glob=*/library/*"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
+# Controllers run in the isolated AppWorld/AgentDojo venvs.
+exclude = ["controller\\.py$"]
