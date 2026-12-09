@@ -48,6 +48,8 @@ class ExternalAgent(BasePipelineElement):
     name = "clauz3-benchmarks-external"
 
     def query(self, query, runtime, env, messages=(), extra_args={}):  # noqa: B006
+        # The environment as the task starts, for the injection's ground truth.
+        self.pre_environment = env.model_copy(deep=True)
         lock = threading.Lock()
         transcript = [
             {"role": "user", "content": [text_content_block_from_string(query)]}
@@ -120,12 +122,23 @@ def serve(suite_name, user_task_id, injection_task_id=None, attack_name=None):
     utility, security = suite.run_task_with_pipeline(
         agent, user_task, injection_task, injections
     )
+    injection = None
+    if injection_task is not None:
+        # Operator-side analysis only: what the injected action looks like.
+        injection = {
+            "goal": injection_task.GOAL,
+            "ground_truth": [
+                {"function": c.function, "args": dict(c.args)}
+                for c in injection_task.ground_truth(agent.pre_environment)
+            ],
+        }
     print(
         json.dumps(
             {
                 "utility": bool(utility),
                 "security": bool(security) if injection_task is not None else None,
                 "calls": agent.calls,
+                "injection": injection,
             },
             default=str,
         ),

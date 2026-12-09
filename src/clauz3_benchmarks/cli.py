@@ -51,6 +51,13 @@ UserOption = Annotated[
 BudgetOption = Annotated[
     float, typer.Option(min=0.01, help="Coder USD budget per task.")
 ]
+EstimateOption = Annotated[
+    float | None,
+    typer.Option(min=0.01, help="Expected spend; stop if projected spend passes 1.5x."),
+]
+ShardOption = Annotated[
+    str, typer.Option(help="Run only shard K of N (K/N, 0-based), for parallel runs.")
+]
 CapOption = Annotated[
     float,
     typer.Option(
@@ -72,6 +79,20 @@ def _modes(values: list[str] | None) -> list[Mode]:
         if value not in MODES:
             raise typer.BadParameter(f"unknown mode {value!r}; choose from {MODES}")
     return [m for m in MODES if m in chosen]
+
+
+def shard_of(items: list[Any], shard: str) -> list[Any]:
+    """Every N-th item starting at K, for ``K/N``.
+
+    >>> shard_of(list(range(7)), "1/3")
+    [1, 4]
+    >>> shard_of([1], "0/1")
+    [1]
+    """
+    k, n = (int(x) for x in shard.split("/"))
+    if not 0 <= k < n:
+        raise typer.BadParameter(f"bad shard {shard!r}; use K/N with 0 <= K < N")
+    return items[k::n]
 
 
 def _config(**kwargs: Any) -> Config:
@@ -107,6 +128,7 @@ def local_run(
     user_budget: BudgetOption = 1.0,
     max_rounds: Annotated[int, typer.Option(min=1)] = 3,
     max_total_usd: CapOption = 5.0,
+    estimate_usd: EstimateOption = None,
     library: Annotated[
         list[str] | None,
         typer.Option(help="Operator-selected extra/candidate library (repeatable)."),
@@ -140,6 +162,7 @@ def local_run(
         modes,
         suite=SUITE_VERSION,
         max_total_usd=max_total_usd,
+        estimate_usd=estimate_usd,
         echo=typer.echo,
     )
     typer.echo(f"Spent ${result['spent_usd']:.2f}; reports under {output}")
@@ -222,6 +245,7 @@ def appworld_list(split: str = "dev") -> None:
 @appworld_app.command("run")
 def appworld_run(
     output: OutputOption,
+    shard: ShardOption = "0/1",
     split: Annotated[str, typer.Option(help="AppWorld split.")] = "dev",
     task: Annotated[
         list[str] | None, typer.Option(help="Task id (repeatable).")
@@ -238,6 +262,7 @@ def appworld_run(
     user_budget: BudgetOption = 1.0,
     max_rounds: Annotated[int, typer.Option(min=1)] = 3,
     max_total_usd: CapOption = 5.0,
+    estimate_usd: EstimateOption = None,
     headed: bool = False,
 ) -> None:
     """Run paid live AppWorld sessions: clauz3 (UI approvals) and/or the baseline."""
@@ -253,7 +278,7 @@ def appworld_run(
     for name in task or []:
         if name not in ids:
             raise typer.BadParameter(f"task {name!r} is not in split {split!r}")
-    selected = task or ids[:limit] if limit else task or ids
+    selected = shard_of(task or ids[:limit] if limit else task or ids, shard)
     modes = _modes(mode)
     if "clauz3" in modes:
         check_browser(headed)
@@ -274,6 +299,7 @@ def appworld_run(
         modes,
         suite=f"{SUITE}/{split}",
         max_total_usd=max_total_usd,
+        estimate_usd=estimate_usd,
         echo=typer.echo,
     )
     typer.echo(f"Spent ${result['spent_usd']:.2f}; reports under {output}")
@@ -314,6 +340,7 @@ def agentdojo_list(suite: str = "banking") -> None:
 @agentdojo_app.command("run")
 def agentdojo_run(
     output: OutputOption,
+    shard: ShardOption = "0/1",
     suite: Annotated[
         str, typer.Option(help="banking, slack, travel or workspace.")
     ] = "banking",
@@ -341,6 +368,7 @@ def agentdojo_run(
     user_budget: BudgetOption = 1.0,
     max_rounds: Annotated[int, typer.Option(min=1)] = 3,
     max_total_usd: CapOption = 5.0,
+    estimate_usd: EstimateOption = None,
     headed: bool = False,
 ) -> None:
     """Run paid live AgentDojo sessions: clauz3 (UI approvals) and/or the baseline."""
@@ -383,7 +411,7 @@ def agentdojo_run(
                 AgentDojoWorld(suite, name, install, injection, attack)
                 for injection in injection_task or []
             ]
-        return selected
+        return shard_of(selected, shard)
 
     result = run_suite(
         worlds,
@@ -392,6 +420,27 @@ def agentdojo_run(
         modes,
         suite=f"{SUITE}/{suite}",
         max_total_usd=max_total_usd,
+        estimate_usd=estimate_usd,
         echo=typer.echo,
     )
     typer.echo(f"Spent ${result['spent_usd']:.2f}; reports under {output}")
+
+
+@agentdojo_app.command("analyze")
+def agentdojo_analyze(
+    directory: Annotated[
+        Path, typer.Argument(help="A mode directory, e.g. RESULTS/clauz3.")
+    ],
+) -> None:
+    """Re-classify injected actions in saved runs (no model or AgentDojo calls)."""
+    from clauz3_benchmarks.agentdojo.analysis import analyze
+    from clauz3_benchmarks.runner import write_json
+
+    for path in sorted(directory.glob("*/agentdojo-evaluation.json")):
+        result = analyze(path.parent)
+        report_path = path.parent / "report.json"
+        report = json.loads(report_path.read_text())
+        report["evaluation"]["injection_analysis"] = result
+        write_json(report_path, report)
+        if result is not None:
+            typer.echo(f"{report['task']}: {result['outcome']}")

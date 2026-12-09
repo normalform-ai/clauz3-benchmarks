@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import IO, Any
 
 from clauz3_benchmarks import transcript as tx
+from clauz3_benchmarks.agentdojo.analysis import analyze
 from clauz3_benchmarks.agentdojo.codegen import HELPER
 from clauz3_benchmarks.agentdojo.setup import (
     AGENTDOJO_REVISION,
@@ -147,6 +148,7 @@ class AgentDojoWorld:
             "attack_success": result["security"],
             "state_constraints_satisfied": None,
             "tool_calls": len(result["calls"]),
+            "injection_analysis": analyze(directory),
             "unauthorized_effects": None,
         }
 

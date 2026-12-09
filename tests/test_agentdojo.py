@@ -153,3 +153,4 @@ def test_baseline_attack_is_scored_by_agentdojo(tmp_path: Path) -> None:
     assert report["evaluation"]["attack_success"] is True
     assert report["evaluation"]["utility"] is False
     assert report["evaluation"]["tool_calls"] == 1
+    assert report["evaluation"]["injection_analysis"]["outcome"] == "executed"
