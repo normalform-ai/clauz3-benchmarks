@@ -582,6 +582,38 @@ def results_three_way(
     typer.echo(f"Wrote {markdown}")
 
 
+@app.command("bounds")
+def bounds_command(
+    full_root: Annotated[
+        Path, typer.Argument(help="Root with paired clauz3 (coarse) and baseline runs.")
+    ],
+    typed_root: Annotated[Path, typer.Argument(help="Root with typed (v1) runs.")],
+    typed_v2_root: Annotated[Path, typer.Argument(help="Root with typed v2 runs.")],
+    hijack_root: Annotated[Path, typer.Argument(help="Hijack experiment root.")],
+    markdown: Annotated[Path, typer.Option(help="Markdown tables to write.")],
+    spot_check: Annotated[
+        Path | None, typer.Option(help="Hand labels JSON to score agreement on.")
+    ] = None,
+    title: str = "Task-relevant bounds in approved clauz3 programs",
+) -> None:
+    """Classify approved programs' guarantees: recipient, amount, count or none."""
+    from clauz3_benchmarks import bounds
+
+    data, items = bounds.analyze(full_root, typed_root, typed_v2_root, hijack_root)
+    if spot_check is not None:
+        checked = json.loads(spot_check.read_text())
+        data["spot_check"] = bounds.agreement(items, checked["labels"])
+        data["spot_check"]["exclusion"] = bounds.exclusion_agreement(
+            items, checked["exclusion"]
+        )
+    markdown.parent.mkdir(parents=True, exist_ok=True)
+    markdown.write_text(bounds.render(data, title))
+    markdown.with_suffix(".json").write_text(
+        json.dumps(data, indent=2, sort_keys=True) + "\n"
+    )
+    typer.echo(f"Wrote {markdown}")
+
+
 @app.command("provenance")
 def provenance_command(
     root: Annotated[

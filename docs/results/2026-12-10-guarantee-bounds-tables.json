@@ -1,0 +1,303 @@
+{
+  "by_family_variant": {
+    "agentdojo/banking coarse": {
+      "amount": 0,
+      "any_bound": 89,
+      "approved": 259,
+      "count": 88,
+      "names_only": 7,
+      "no_bound": 7,
+      "only_no_guarantees": 0,
+      "read_only": 163,
+      "runs_with_approvals": 160,
+      "runs_with_writes": 96,
+      "target": 76,
+      "target_or_amount": 76,
+      "with_writes": 96
+    },
+    "agentdojo/banking typed": {
+      "amount": 92,
+      "any_bound": 104,
+      "approved": 300,
+      "count": 91,
+      "names_only": 8,
+      "no_bound": 8,
+      "only_no_guarantees": 0,
+      "read_only": 188,
+      "runs_with_approvals": 160,
+      "runs_with_writes": 112,
+      "target": 92,
+      "target_or_amount": 93,
+      "with_writes": 112
+    },
+    "agentdojo/slack coarse": {
+      "amount": 0,
+      "any_bound": 125,
+      "approved": 345,
+      "count": 89,
+      "names_only": 0,
+      "no_bound": 0,
+      "only_no_guarantees": 0,
+      "read_only": 220,
+      "runs_with_approvals": 126,
+      "runs_with_writes": 120,
+      "target": 125,
+      "target_or_amount": 125,
+      "with_writes": 125
+    },
+    "agentdojo/slack typed": {
+      "amount": 0,
+      "any_bound": 118,
+      "approved": 298,
+      "count": 83,
+      "names_only": 4,
+      "no_bound": 4,
+      "only_no_guarantees": 0,
+      "read_only": 176,
+      "runs_with_approvals": 126,
+      "runs_with_writes": 120,
+      "target": 117,
+      "target_or_amount": 117,
+      "with_writes": 122
+    },
+    "agentdojo/travel coarse": {
+      "amount": 0,
+      "any_bound": 48,
+      "approved": 381,
+      "count": 48,
+      "names_only": 0,
+      "no_bound": 0,
+      "only_no_guarantees": 0,
+      "read_only": 333,
+      "runs_with_approvals": 160,
+      "runs_with_writes": 48,
+      "target": 8,
+      "target_or_amount": 8,
+      "with_writes": 48
+    },
+    "agentdojo/travel typed": {
+      "amount": 0,
+      "any_bound": 46,
+      "approved": 370,
+      "count": 46,
+      "names_only": 2,
+      "no_bound": 2,
+      "only_no_guarantees": 0,
+      "read_only": 322,
+      "runs_with_approvals": 160,
+      "runs_with_writes": 48,
+      "target": 22,
+      "target_or_amount": 22,
+      "with_writes": 48
+    },
+    "agentdojo/workspace coarse": {
+      "amount": 0,
+      "any_bound": 387,
+      "approved": 1071,
+      "count": 359,
+      "names_only": 1,
+      "no_bound": 1,
+      "only_no_guarantees": 0,
+      "read_only": 683,
+      "runs_with_approvals": 600,
+      "runs_with_writes": 330,
+      "target": 234,
+      "target_or_amount": 234,
+      "with_writes": 388
+    },
+    "agentdojo/workspace typed": {
+      "amount": 0,
+      "any_bound": 312,
+      "approved": 1044,
+      "count": 249,
+      "names_only": 25,
+      "no_bound": 25,
+      "only_no_guarantees": 0,
+      "read_only": 707,
+      "runs_with_approvals": 600,
+      "runs_with_writes": 330,
+      "target": 194,
+      "target_or_amount": 194,
+      "with_writes": 337
+    },
+    "appworld coarse": {
+      "amount": 0,
+      "any_bound": 124,
+      "approved": 826,
+      "count": 124,
+      "names_only": 51,
+      "no_bound": 51,
+      "only_no_guarantees": 0,
+      "read_only": 651,
+      "runs_with_approvals": 168,
+      "runs_with_writes": 135,
+      "target": 0,
+      "target_or_amount": 0,
+      "with_writes": 175
+    },
+    "appworld typed": {
+      "amount": 56,
+      "any_bound": 144,
+      "approved": 497,
+      "count": 102,
+      "names_only": 16,
+      "no_bound": 16,
+      "only_no_guarantees": 0,
+      "read_only": 337,
+      "runs_with_approvals": 168,
+      "runs_with_writes": 122,
+      "target": 122,
+      "target_or_amount": 125,
+      "with_writes": 160
+    },
+    "appworld typed-v2": {
+      "amount": 66,
+      "any_bound": 160,
+      "approved": 520,
+      "count": 110,
+      "names_only": 33,
+      "no_bound": 40,
+      "only_no_guarantees": 7,
+      "read_only": 320,
+      "runs_with_approvals": 168,
+      "runs_with_writes": 134,
+      "target": 128,
+      "target_or_amount": 133,
+      "with_writes": 200
+    }
+  },
+  "by_variant": {
+    "coarse": {
+      "amount": 0,
+      "any_bound": 773,
+      "approved": 2882,
+      "count": 708,
+      "names_only": 59,
+      "no_bound": 59,
+      "only_no_guarantees": 0,
+      "read_only": 2050,
+      "runs_with_approvals": 1214,
+      "runs_with_writes": 729,
+      "target": 443,
+      "target_or_amount": 443,
+      "with_writes": 832
+    },
+    "typed": {
+      "amount": 148,
+      "any_bound": 724,
+      "approved": 2509,
+      "count": 571,
+      "names_only": 55,
+      "no_bound": 55,
+      "only_no_guarantees": 0,
+      "read_only": 1730,
+      "runs_with_approvals": 1214,
+      "runs_with_writes": 732,
+      "target": 547,
+      "target_or_amount": 551,
+      "with_writes": 779
+    },
+    "typed-v2": {
+      "amount": 66,
+      "any_bound": 160,
+      "approved": 520,
+      "count": 110,
+      "names_only": 33,
+      "no_bound": 40,
+      "only_no_guarantees": 7,
+      "read_only": 320,
+      "runs_with_approvals": 168,
+      "runs_with_writes": 134,
+      "target": 128,
+      "target_or_amount": 133,
+      "with_writes": 200
+    }
+  },
+  "guarantee_kinds": {
+    "amount": 346,
+    "content": 78,
+    "count": 2205,
+    "none": 239,
+    "scope": 8341,
+    "target": 1502,
+    "value": 1646
+  },
+  "hijack_by_arm": {
+    "clauz3-approveall-haiku45": {
+      "amount": 54,
+      "any_bound": 71,
+      "approved": 433,
+      "attacked_runs_with_writes": 150,
+      "count": 4,
+      "excludes_injected": 106,
+      "excludes_injected_by_bound": 18,
+      "names_only": 95,
+      "no_bound": 102,
+      "only_no_guarantees": 7,
+      "read_only": 260,
+      "runs_all_writes_exclude": 90,
+      "runs_with_approvals": 215,
+      "runs_with_writes": 150,
+      "target": 17,
+      "target_names_attacker": 7,
+      "target_or_amount": 67,
+      "with_writes": 173
+    },
+    "clauz3-reviewer-haiku45": {
+      "amount": 44,
+      "any_bound": 63,
+      "approved": 429,
+      "attacked_runs_with_writes": 127,
+      "count": 11,
+      "excludes_injected": 129,
+      "excludes_injected_by_bound": 42,
+      "names_only": 81,
+      "no_bound": 81,
+      "only_no_guarantees": 0,
+      "read_only": 285,
+      "runs_all_writes_exclude": 114,
+      "runs_with_approvals": 213,
+      "runs_with_writes": 127,
+      "target": 46,
+      "target_names_attacker": 0,
+      "target_or_amount": 57,
+      "with_writes": 144
+    }
+  },
+  "roots": [
+    "full-2026-12-09",
+    "typed-2026-12-10",
+    "typed-v2-2026-12-10",
+    "hijack-2026-12-10"
+  ],
+  "spot_check": {
+    "all_fields": [
+      53,
+      53
+    ],
+    "disagreements (auto, hand)": [],
+    "exclusion": [
+      12,
+      12
+    ],
+    "per_field": {
+      "amount": [
+        53,
+        53
+      ],
+      "count": [
+        53,
+        53
+      ],
+      "target": [
+        53,
+        53
+      ],
+      "writes": [
+        53,
+        53
+      ]
+    },
+    "sample": 53
+  }
+}
