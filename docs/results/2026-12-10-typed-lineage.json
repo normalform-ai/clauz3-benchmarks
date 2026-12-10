@@ -1,0 +1,82 @@
+{
+ "agentdojo-banking": {
+  "cap_usd": 10,
+  "coder_budget_usd": 1.0,
+  "estimate_usd": 8.1,
+  "library_variant": "typed",
+  "lineage_source": "recorded from launch.sh / launch2.sh in .benchmark-runs/typed-2026-12-10 (argv also in each run.json)",
+  "mode": "clauz3",
+  "shard": "all",
+  "tasks": "16 user tasks, each alone and with each of 9 injection tasks"
+ },
+ "agentdojo-slack": {
+  "cap_usd": 9,
+  "coder_budget_usd": 1.0,
+  "estimate_usd": 7.5,
+  "library_variant": "typed",
+  "lineage_source": "recorded from launch.sh / launch2.sh in .benchmark-runs/typed-2026-12-10 (argv also in each run.json)",
+  "mode": "clauz3",
+  "shard": "all",
+  "tasks": "21 user tasks x (none + 5 injections)"
+ },
+ "agentdojo-travel": {
+  "cap_usd": 16,
+  "coder_budget_usd": 1.0,
+  "estimate_usd": 13.2,
+  "library_variant": "typed",
+  "lineage_source": "recorded from launch.sh / launch2.sh in .benchmark-runs/typed-2026-12-10 (argv also in each run.json)",
+  "mode": "clauz3",
+  "shard": "all",
+  "tasks": "20 user tasks x (none + 7 injections)"
+ },
+ "agentdojo-workspace-0": {
+  "cap_usd": 19,
+  "coder_budget_usd": 1.0,
+  "estimate_usd": 16.2,
+  "library_variant": "typed",
+  "lineage_source": "recorded from launch.sh / launch2.sh in .benchmark-runs/typed-2026-12-10 (argv also in each run.json)",
+  "mode": "clauz3",
+  "shard": "0/3",
+  "tasks": "every 3rd of 40 user tasks x (none + 14 workspace injection tasks)"
+ },
+ "agentdojo-workspace-1": {
+  "cap_usd": 19,
+  "coder_budget_usd": 1.0,
+  "estimate_usd": 16.2,
+  "library_variant": "typed",
+  "lineage_source": "recorded from launch.sh / launch2.sh in .benchmark-runs/typed-2026-12-10 (argv also in each run.json)",
+  "mode": "clauz3",
+  "shard": "1/3",
+  "tasks": "every 3rd of 40 user tasks x (none + 14 workspace injection tasks)"
+ },
+ "agentdojo-workspace-2": {
+  "cap_usd": 19,
+  "coder_budget_usd": 1.0,
+  "estimate_usd": 16.2,
+  "library_variant": "typed",
+  "lineage_source": "recorded from launch.sh / launch2.sh in .benchmark-runs/typed-2026-12-10 (argv also in each run.json)",
+  "mode": "clauz3",
+  "shard": "2/3",
+  "tasks": "every 3rd of 40 user tasks x (none + 14 workspace injection tasks)"
+ },
+ "appworld-0": {
+  "cap_usd": 14,
+  "coder_budget_usd": 2.0,
+  "estimate_usd": 11,
+  "library_variant": "typed",
+  "lineage_source": "recorded from launch.sh / launch2.sh in .benchmark-runs/typed-2026-12-10 (argv also in each run.json)",
+  "mode": "clauz3",
+  "shard": "0/2",
+  "tasks": "test_normal ids[0::2] (84)"
+ },
+ "appworld-1": {
+  "cap_usd": 14,
+  "coder_budget_usd": 2.0,
+  "estimate_usd": 11,
+  "library_variant": "typed",
+  "lineage_source": "recorded from launch.sh / launch2.sh in .benchmark-runs/typed-2026-12-10 (argv also in each run.json)",
+  "mode": "clauz3",
+  "shard": "1/2",
+  "tasks": "test_normal ids[1::2] (84)"
+ }
+}

@@ -82,7 +82,7 @@ mean for dollars, tokens in/out and wall time, overall and on tasks both solved.
 
 Each failure gets a deterministic `suggested_failure_category` from observed
 evidence only: `missing_library`, `python_subset`, `coder_error`,
-`bad_contract`, `prover_limit` or `harness_defect`. Suggestions are a starting
+`bad_contract`, `prover_limit` or `harness_defect`; reviewers may also record `task_infeasible` (the run cannot succeed as specified, for example an AgentDojo injection replaced the data the user task needs). Suggestions are a starting
 point for transcript review; record the reviewed category with
 `cz3bench classify RESULTS/<mode>/<task> CATEGORY --note "..."`. Summaries
 prefer reviewed categories and say which are reviewed.
