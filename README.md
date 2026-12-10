@@ -309,6 +309,45 @@ the 66 non-login APIs those solutions call; the other two are
 | phone | 12 (of 30) | 8 | `messages_only_to(numbers)`, `messages_at_most`, `no_messages`, `messages_never_contain(text)`, `no_deletes`, `read_only`, `writes_at_most` |
 | splitwise | 12 (of 65) | 6 | `payments_only_to(emails)`, `payment_at_most`, `payments_total_at_most`, `expenses_total_at_most`, `no_settle_up`, `no_deletes`, `read_only`, `writes_at_most` |
 
+**Library version 2** (the current one; reports label it `+typed-v2`). v1 is
+the library above as first merged (PR #5, used by the 2026-12-10 reruns). v2
+widens coverage by a rule fixed before any v2 code was written, derived only
+from AppWorld's API docs and the `train`/`dev` reference solutions, never from
+`test_normal` failures or expected outputs:
+
+- add every non-authentication write API, including the `download_*` calls
+  that write files, whose *resource* (the first path segment, such as
+  `music_player` or `payment_cards`) a `train`/`dev` solution call or a v1
+  typed function touches;
+- add the person parameters (`user_email`, `from_email`, `to_email`,
+  `participant_email`, `assignee_email`) to v1 read functions;
+- add `venmo_show_profile`, which `train`/`dev` solutions call (the exact way
+  to test friendship).
+
+That adds 60 typed functions (221 in all). Highlights:
+
+- Spotify queue editing (clear, shuffle, remove, move), playlist likes, and
+  album and playlist reviews;
+- Venmo card linking by supervisor card number (the CVV never reaches
+  programs), signup, receipt download, and request and transaction updates;
+- Splitwise group management, receipt attach, download and delete, comments
+  and updates;
+- Gmail thread forwarding and single-email deletion;
+- Amazon card, address, gift-wrap and question APIs;
+- Todoist project updates, sub-tasks and labels;
+- directory copy and move.
+
+New contracts: `spotify.no_queue_changes`, `spotify.no_account_changes`,
+`venmo.no_card_changes`, `venmo.signups_only_for`, `venmo.no_account_changes`,
+`amazon.no_card_changes`, `phone.no_contact_changes`,
+`splitwise.no_group_changes`, `splitwise.no_rewrites` and
+`splitwise.receipts_only_from`. Existing contracts now also cover the new
+effects. For example, `file_system.changes_only_under` covers receipts other
+apps download, `gmail.no_forwarding` covers thread forwards, and the
+`no_deletes` and `no_removals` contracts cover the new deletions. Still out of
+scope by the rule: Splitwise group invitations (resource `group_invitation`),
+account self-management outside covered resources, and notifications.
+
 Every app also has `no_guarantees()`. Some effects **state facts the library
 checks** before acting, so guarantees can speak about things the underlying
 API call does not carry: Venmo `approve_payment_request` states the receiver

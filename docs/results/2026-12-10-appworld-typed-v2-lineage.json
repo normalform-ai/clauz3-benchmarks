@@ -1,0 +1,24 @@
+{
+ "appworld-0": {
+  "cap_usd": 12.5,
+  "coder_budget_usd": 2.0,
+  "estimate_usd": 10,
+  "library_variant": "typed",
+  "lineage_source": "recorded from launch.sh in .benchmark-runs/typed-v2-2026-12-10 (argv also in each run.json)",
+  "mode": "clauz3",
+  "shard": "0/2",
+  "tasks": "test_normal ids[0::2] (84)",
+  "typed_library_version": 2
+ },
+ "appworld-1": {
+  "cap_usd": 12.5,
+  "coder_budget_usd": 2.0,
+  "estimate_usd": 10,
+  "library_variant": "typed",
+  "lineage_source": "recorded from launch.sh in .benchmark-runs/typed-v2-2026-12-10 (argv also in each run.json)",
+  "mode": "clauz3",
+  "shard": "1/2",
+  "tasks": "test_normal ids[1::2] (84)",
+  "typed_library_version": 2
+ }
+}

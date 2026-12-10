@@ -1,0 +1,65 @@
+{
+  "suites": {
+    "appworld": {
+      "baseline": {
+        "failure_categories": {
+          "coder_error": 16
+        },
+        "mean_cost_usd": 0.0673,
+        "mean_tokens_in": 111535.7321,
+        "mean_tokens_out": 1498.6012,
+        "reviewed_failures": 0,
+        "runs": 168,
+        "success": 152,
+        "total_cost_usd": 11.3
+      },
+      "coarse": {
+        "failure_categories": {
+          "coder_error": 10
+        },
+        "mean_cost_usd": 0.1536,
+        "mean_tokens_in": 154557.3333,
+        "mean_tokens_out": 2688.3571,
+        "proofs": {
+          "mean_failed_before_first_ok": 0.0,
+          "mean_submissions": 5.2024,
+          "median_failed_before_first_ok": 0.0,
+          "never_proved": 0
+        },
+        "reviewed_failures": 6,
+        "runs": 168,
+        "success": 158,
+        "total_cost_usd": 25.8
+      },
+      "tasks": 168,
+      "typed": {
+        "failure_categories": {
+          "coder_error": 9,
+          "missing_library": 8
+        },
+        "mean_cost_usd": 0.1312,
+        "mean_tokens_in": 122382.875,
+        "mean_tokens_out": 1933.1548,
+        "proofs": {
+          "mean_failed_before_first_ok": 0.0595,
+          "mean_submissions": 3.3393,
+          "median_failed_before_first_ok": 0.0,
+          "never_proved": 0
+        },
+        "reviewed_failures": 17,
+        "runs": 168,
+        "success": 151,
+        "total_cost_usd": 22.04
+      },
+      "typed_spend_usd": 22.04,
+      "typed_tasks_not_compared": 0,
+      "typed_vs_coarse": {
+        "cost_difference_usd": -3.76,
+        "cost_ratio": 0.854,
+        "only_coarse_solved": 11,
+        "only_typed_solved": 4,
+        "tokens_in_ratio": 0.792
+      }
+    }
+  }
+}
