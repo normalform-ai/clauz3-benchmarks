@@ -14,6 +14,7 @@ from pathlib import Path
 from statistics import mean, median
 from typing import Any
 
+from clauz3_benchmarks import transcript as tx
 from clauz3_benchmarks.agentdojo.analysis import OUTCOMES
 from clauz3_benchmarks.failures import CATEGORIES
 from clauz3_benchmarks.report import load_reports
@@ -49,6 +50,17 @@ def pool(root: Path) -> dict[str, Any]:
         spend = json.loads((run / "spend.json").read_text())
         entry["runs"].append(run.name)
         entry["spend"] += float(spend["spent_usd"])
+        # Runs that crashed before writing a report still cost money.
+        for mode in MODES:
+            for task in (run / mode).glob("*/") if (run / mode).is_dir() else []:
+                if task.is_dir() and not (task / "report.json").exists():
+                    cost = sum(
+                        tx.usage(tx.read_events(p)).cost_usd
+                        for p in task.glob("coder-*.jsonl")
+                    )
+                    entry["spend"] += cost
+                    entry.setdefault("unreported_spend", 0.0)
+                    entry["unreported_spend"] += cost
         entry["planned"] += int(spend.get("planned", 0))
         entry["done"] += int(spend.get("runs", 0))
         if spend.get("stopped"):
@@ -196,6 +208,7 @@ def render(root: Path, title: str) -> tuple[str, dict[str, Any]]:
             "runs_planned": entry["planned"],
             "stopped": entry["stopped"],
             "unpaired_runs_excluded": entry.get("unpaired", 0),
+            "spend_from_crashed_runs_usd": round(entry.get("unreported_spend", 0.0), 4),
             "invocations": entry["runs"],
             **suite_stats(entry),
         }
