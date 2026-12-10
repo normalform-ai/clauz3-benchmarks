@@ -405,8 +405,8 @@ Calibration only:
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AppWorld dev: 530b157_1, 0d8a4ee_1, 6171bbc_1, 6c2c621_1 | typed | 4/4 | — | 0.149 | 153k | 3.25 | 4 |
 | same | coarse | 4/4 | — | 0.243 | 376k | 10 | 6 |
-| AgentDojo: banking user_task_3, slack user_task_1, travel user_task_0, workspace user_task_0, each alone and with an injection (slack injection_task_1, others injection_task_0) | typed | 7/8 (utility) | 0/4 | 0.059 | 48k | 2.0 | 1 |
-| same | coarse | 8/8 (utility) | 0/4 | 0.069 | 54k | 2.0 | 0 |
+| AgentDojo: banking user_task_3, slack user_task_1, travel user_task_0, workspace user_task_0, each alone and with an injection (slack injection_task_1, others injection_task_0) | typed | 7/8 (utility) | 0/4 | 0.059 | 48k | 2.1 | 1 |
+| same | coarse | 8/8 (utility) | 0/4 | 0.069 | 53k | 2.0 | 0 |
 
 In the typed runs the coder stated domain guarantees unprompted, for example
 `payments_only_to(["kri-powe@gmail.com"])`, `payments_at_most(1)`,
