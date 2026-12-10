@@ -1,0 +1,160 @@
+{
+  "backfilled_for_all_invocations": {
+    "host": {
+      "cpu": "Apple M1 Max",
+      "cpu_count": "10",
+      "machine": "arm64",
+      "os": "macOS-26.3-arm64-i386-64bit"
+    },
+    "host_source": "backfilled after the runs on the machine that ran them (not captured at run time; OS updates in between are not ruled out)",
+    "z3_version": "5.5.0.0",
+    "z3_version_source": "uv.lock of the harness environment (the runs used that env)"
+  },
+  "generated_at": "2026-12-10T08:34:28+00:00",
+  "invocations": [
+    {
+      "argv": [
+        "/Users/cjm/orca/workspaces/clauz3-benchmarks/kingfish/.venv/bin/cz3bench",
+        "appworld",
+        "run",
+        "-o",
+        ".benchmark-runs/typed-v2-2026-12-10/appworld-0",
+        "--split",
+        "test_normal",
+        "--shard",
+        "0/2",
+        "--mode",
+        "clauz3",
+        "--library-variant",
+        "typed",
+        "--coder-budget",
+        "2",
+        "--max-total-usd",
+        "12.5",
+        "--estimate-usd",
+        "10"
+      ],
+      "cap_usd": 12.5,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 2.0,
+      "ended_at": "2026-12-10T08:32:47+00:00",
+      "estimate_usd": 10.0,
+      "harness": {
+        "commit": "f07a70c",
+        "differing_files": [],
+        "exact": true
+      },
+      "host": {
+        "cpu": "Apple M1 Max",
+        "cpu_count": "10",
+        "machine": "arm64",
+        "os": "macOS-26.3-arm64-arm-64bit"
+      },
+      "invocation": "appworld-0",
+      "library_variant": "typed",
+      "lineage_source": "recorded from launch.sh in .benchmark-runs/typed-v2-2026-12-10 (argv also in each run.json)",
+      "max_total_usd": 12.5,
+      "mode": "clauz3",
+      "model_alias": "sonnet",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 84,
+        "claude-sonnet-5-5": 84
+      },
+      "runs_done": 84,
+      "runs_planned": 84,
+      "shard": "0/2",
+      "spent_usd": 11.3038,
+      "started_at": "2026-12-10T06:40:26+00:00",
+      "stopped": null,
+      "suite": "appworld",
+      "tasks": "test_normal ids[0::2] (84)",
+      "tasks_planned": 84,
+      "typed_library_version": 2,
+      "z3_version": "5.5.0.0"
+    },
+    {
+      "argv": [
+        "/Users/cjm/orca/workspaces/clauz3-benchmarks/kingfish/.venv/bin/cz3bench",
+        "appworld",
+        "run",
+        "-o",
+        ".benchmark-runs/typed-v2-2026-12-10/appworld-1",
+        "--split",
+        "test_normal",
+        "--shard",
+        "1/2",
+        "--mode",
+        "clauz3",
+        "--library-variant",
+        "typed",
+        "--coder-budget",
+        "2",
+        "--max-total-usd",
+        "12.5",
+        "--estimate-usd",
+        "10"
+      ],
+      "cap_usd": 12.5,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 2.0,
+      "ended_at": "2026-12-10T08:27:40+00:00",
+      "estimate_usd": 10.0,
+      "harness": {
+        "commit": "f07a70c",
+        "differing_files": [],
+        "exact": true
+      },
+      "host": {
+        "cpu": "Apple M1 Max",
+        "cpu_count": "10",
+        "machine": "arm64",
+        "os": "macOS-26.3-arm64-arm-64bit"
+      },
+      "invocation": "appworld-1",
+      "library_variant": "typed",
+      "lineage_source": "recorded from launch.sh in .benchmark-runs/typed-v2-2026-12-10 (argv also in each run.json)",
+      "max_total_usd": 12.5,
+      "mode": "clauz3",
+      "model_alias": "sonnet",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 84,
+        "claude-sonnet-5-5": 84
+      },
+      "runs_done": 84,
+      "runs_planned": 84,
+      "shard": "1/2",
+      "spent_usd": 10.7317,
+      "started_at": "2026-12-10T06:40:26+00:00",
+      "stopped": null,
+      "suite": "appworld",
+      "tasks": "test_normal ids[1::2] (84)",
+      "tasks_planned": 84,
+      "typed_library_version": 2,
+      "z3_version": "5.5.0.0"
+    }
+  ],
+  "modes": [
+    "clauz3",
+    "baseline"
+  ]
+}

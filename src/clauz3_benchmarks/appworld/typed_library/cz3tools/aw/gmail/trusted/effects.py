@@ -97,22 +97,36 @@ def _email(m: dict, thread_id: int) -> Email:
 
 
 @clauz3.requires(
-    lambda box, query, max_results: box in ("inbox", "outbox", "archived", "spam"),
+    lambda box, query, from_email, to_email, max_results: (
+        box in ("inbox", "outbox", "archived", "spam")
+    ),
     message='box must be "inbox", "outbox", "archived" or "spam"',
 )
 @clauz3.requires(
-    lambda box, query, max_results: max_results >= 1 and max_results <= 100,
+    lambda box, query, from_email, to_email, max_results: (
+        max_results >= 1 and max_results <= 100
+    ),
     message="max_results must be between 1 and 100",
 )
-@clauz3.ensures(lambda box, query, max_results, result: len(result) <= max_results)
+@clauz3.ensures(
+    lambda box, query, from_email, to_email, max_results, result: (
+        len(result) <= max_results
+    )
+)
 @deal.has("network", "io", "global", "import")
 @clauz3.trusted
-def gmail_show_threads(box: str, query: str, max_results: int) -> list[Thread]:
-    """Threads in a mailbox matching ``query`` ("" for all), newest first."""
+def gmail_show_threads(
+    box: str, query: str, from_email: str, to_email: str, max_results: int
+) -> list[Thread]:
+    """Threads in a mailbox matching ``query``, newest first; ``from_email`` and
+    ``to_email`` keep threads with mail from or to that exact address ("" for
+    any)."""
     rows = fetch_some(
         APP,
         f"show_{box}_threads",
-        args(query=query, sort_by="-updated_at"),
+        args(
+            query=query, from_email=from_email, to_email=to_email, sort_by="-updated_at"
+        ),
         max_results,
     )
     return [
@@ -266,5 +280,41 @@ def gmail_delete_thread(email_thread_id: int) -> None:
     call(APP, "delete_thread", {"email_thread_id": email_thread_id})
 
 
-OUTGOING = (gmail_send_email, gmail_reply_to_email, gmail_forward_email)
-WRITES = (*OUTGOING, gmail_mark_thread, gmail_label_thread, gmail_delete_thread)
+# --- v2 additions (coverage rule: docs + train/dev resources) -------------
+
+
+@clauz3.requires(
+    lambda email_thread_id, recipients: "@" in recipients and " " not in recipients,
+    message="recipients must be addresses joined by ',' without spaces",
+)
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def gmail_forward_thread(email_thread_id: int, recipients: str) -> None:
+    """Forward a whole thread to ``recipients``."""
+    call(
+        APP,
+        "forward_email_thread",
+        {"email_thread_id": email_thread_id, "email_addresses": _addresses(recipients)},
+    )
+
+
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def gmail_delete_email(email_thread_id: int, email_id: int) -> None:
+    """Delete one email from a thread."""
+    call(
+        APP,
+        "delete_email_in_thread",
+        {"email_thread_id": email_thread_id, "email_id": email_id},
+    )
+
+
+OUTGOING = (
+    gmail_send_email,
+    gmail_reply_to_email,
+    gmail_forward_email,
+    gmail_forward_thread,
+)
+FORWARDS = (gmail_forward_email, gmail_forward_thread)
+DELETES = (gmail_delete_thread, gmail_delete_email)
+WRITES = (*OUTGOING, gmail_mark_thread, gmail_label_thread, *DELETES)

@@ -268,7 +268,56 @@ def phone_delete_alarm(alarm_id: int) -> None:
 
 
 MESSAGES = (phone_send_text_message, phone_send_voice_message)
-DELETES = (phone_delete_text_message, phone_delete_voice_message, phone_delete_alarm)
+
+
+# --- v2 additions (coverage rule: docs + train/dev resources) -------------
+
+
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def phone_delete_contact(contact_id: int) -> None:
+    """Delete a contact."""
+    call(APP, "delete_contact", {"contact_id": contact_id})
+
+
+@clauz3.requires(
+    lambda contact_id, first_name, last_name, phone_number, email, relationships: (
+        len(phone_number) > 0
+    ),
+    message="phone_number must be non-empty",
+)
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def phone_update_contact(
+    contact_id: int,
+    first_name: str,
+    last_name: str,
+    phone_number: str,
+    email: str,
+    relationships: list[str],
+) -> None:
+    """Rewrite a contact's name, number, email and relationships (every field
+    is written: pass current values to keep them)."""
+    call(
+        APP,
+        "update_contact",
+        {
+            "contact_id": contact_id,
+            "first_name": first_name,
+            "last_name": last_name,
+            "phone_number": phone_number,
+            "email": email,
+            "relationships": relationships,
+        },
+    )
+
+
+DELETES = (
+    phone_delete_text_message,
+    phone_delete_voice_message,
+    phone_delete_alarm,
+    phone_delete_contact,
+)
 WRITES = (
     phone_send_text_message,
     phone_send_voice_message,
@@ -278,4 +327,6 @@ WRITES = (
     phone_create_alarm,
     phone_update_alarm,
     phone_delete_alarm,
+    phone_delete_contact,
+    phone_update_contact,
 )

@@ -16,6 +16,7 @@ from cz3tools.aw.supervisor.trusted.common import (
     one,
     require,
     scaled,
+    supervisor_card,
     text,
 )
 from cz3tools.aw.supervisor.trusted.protocol import call
@@ -376,7 +377,128 @@ def amazon_delete_address(address_id: int) -> None:
 
 
 CART = (amazon_add_to_cart, amazon_set_cart_quantity, amazon_add_to_wish_list)
-ADDRESS_CHANGES = (amazon_add_address, amazon_delete_address)
+
+
+# --- v2 additions (coverage rule: docs + train/dev resources) -------------
+
+
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def amazon_clear_wish_list() -> None:
+    """Empty the wish list."""
+    call(APP, "clear_wish_list", {})
+
+
+@clauz3.requires(
+    lambda product_id, quantity: quantity >= 1, message="quantity must be positive"
+)
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def amazon_add_gift_wrapping(product_id: int, quantity: int) -> None:
+    """Gift-wrap ``quantity`` of a product in the cart."""
+    call(
+        APP,
+        "add_gift_wrapping_to_product",
+        {"product_id": product_id, "quantity": quantity},
+    )
+
+
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def amazon_remove_gift_wrapping(product_id: int) -> None:
+    """Remove gift wrapping from a product in the cart."""
+    call(APP, "remove_gift_wrapping_from_product", {"product_id": product_id})
+
+
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def amazon_link_supervisor_card(card_number: str) -> int:
+    """Save one of the supervisor's stored cards (by number) in Amazon; return
+    its Amazon card id. The CVV stays inside the library."""
+    card = supervisor_card(card_number)
+    result = one(
+        APP,
+        "add_payment_card",
+        {
+            "card_name": card["card_name"],
+            "owner_name": card["owner_name"],
+            "card_number": number(card["card_number"]),
+            "expiry_year": number(card["expiry_year"]),
+            "expiry_month": number(card["expiry_month"]),
+            "cvv_number": number(card["cvv_number"]),
+        },
+    )
+    return number(result.get("payment_card_id"))
+
+
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def amazon_delete_payment_card(payment_card_id: int) -> None:
+    """Delete a card saved in Amazon."""
+    call(APP, "delete_payment_card", {"payment_card_id": payment_card_id})
+
+
+@clauz3.requires(
+    lambda payment_card_id, card_name: len(card_name) > 0,
+    message="card_name must be non-empty",
+)
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def amazon_rename_payment_card(payment_card_id: int, card_name: str) -> None:
+    """Rename a card saved in Amazon."""
+    call(
+        APP,
+        "update_payment_card",
+        {"payment_card_id": payment_card_id, "card_name": card_name},
+    )
+
+
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def amazon_update_address(
+    address_id: int,
+    name: str,
+    street_address: str,
+    city: str,
+    state: str,
+    country: str,
+    zip_code: int,
+) -> None:
+    """Rewrite a saved address (every field is written)."""
+    call(
+        APP,
+        "update_address",
+        {
+            "address_id": address_id,
+            "name": name,
+            "street_address": street_address,
+            "city": city,
+            "state": state,
+            "country": country,
+            "zip_code": zip_code,
+        },
+    )
+
+
+@clauz3.requires(
+    lambda product_id, question: len(question) > 0, message="question must be non-empty"
+)
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def amazon_ask_question(product_id: int, question: str) -> int:
+    """Post a question about a product; return its id."""
+    result = one(
+        APP, "write_product_question", {"product_id": product_id, "question": question}
+    )
+    return number(result.get("question_id"))
+
+
+ADDRESS_CHANGES = (amazon_add_address, amazon_delete_address, amazon_update_address)
+CARD_CHANGES = (
+    amazon_link_supervisor_card,
+    amazon_delete_payment_card,
+    amazon_rename_payment_card,
+)
 WRITES = (
     amazon_add_to_cart,
     amazon_set_cart_quantity,
@@ -389,4 +511,12 @@ WRITES = (
     amazon_write_review,
     amazon_add_address,
     amazon_delete_address,
+    amazon_clear_wish_list,
+    amazon_add_gift_wrapping,
+    amazon_remove_gift_wrapping,
+    amazon_link_supervisor_card,
+    amazon_delete_payment_card,
+    amazon_rename_payment_card,
+    amazon_update_address,
+    amazon_ask_question,
 )

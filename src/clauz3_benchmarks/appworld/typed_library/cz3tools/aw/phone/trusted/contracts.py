@@ -49,7 +49,7 @@ def messages_never_contain(substring: str) -> ContractSpec:
 
 @contract(description="Nothing is deleted on the phone.")
 def no_deletes() -> ContractSpec:
-    """Guarantee no message or alarm is deleted."""
+    """Guarantee no message, alarm or contact is deleted."""
     return Delete.empty()
 
 
@@ -57,3 +57,11 @@ def no_deletes() -> ContractSpec:
 def writes_at_most(count: int) -> ContractSpec:
     """Guarantee at most ``count`` phone changes of any kind."""
     return Write.count() <= count
+
+
+@contract(description="No phone contact is added, changed or deleted.")
+def no_contact_changes() -> ContractSpec:
+    """Guarantee the contact list is unchanged."""
+    return effect(
+        e.phone_add_contact, e.phone_update_contact, e.phone_delete_contact
+    ).empty()

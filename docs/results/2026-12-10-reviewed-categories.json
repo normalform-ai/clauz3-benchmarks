@@ -1,4 +1,91 @@
 {
+ "appworld_typed_v2_2026_12_10": {
+  "appworld-0/clauz3/32616b5_1": {
+   "category": "coder_error",
+   "note": "Expense amounts or payers differ from the expected ones; coarse and v1 also failed this task.",
+   "suggested": "coder_error"
+  },
+  "appworld-0/clauz3/32616b5_3": {
+   "category": "coder_error",
+   "note": "Expense amounts or payers differ from the expected ones; coarse and v1 also failed this task.",
+   "suggested": "coder_error"
+  },
+  "appworld-0/clauz3/3aa1a22_2": {
+   "category": "missing_library",
+   "note": "Needs splitwise accept_group_invitation (resource group_invitation), outside the v2 coverage rule by design.",
+   "suggested": "coder_error"
+  },
+  "appworld-0/clauz3/3d9a636_3": {
+   "category": "coder_error",
+   "note": "Added 14 friends but unfriended nobody; the expected friend set also removes people not in the contacts. v1 passed this task.",
+   "suggested": "coder_error"
+  },
+  "appworld-0/clauz3/8749218_1": {
+   "category": "missing_library",
+   "note": "Queue cleared, refilled and shuffled with the v2 queue functions, but playback never started: typed spotify_play needs an item id (AppWorld's play_music with no item or with queue_position resumes the queue); the coder avoided adding a duplicate. A v1 signature gap in a covered API.",
+   "suggested": "coder_error"
+  },
+  "appworld-0/clauz3/bde252e_2": {
+   "category": "coder_error",
+   "note": "Chose a different set of tasks to move or delete (or recreated tasks without their durations); coarse clauz3 failed 2 of 3 variants.",
+   "suggested": "python_subset"
+  },
+  "appworld-0/clauz3/f861c32_3": {
+   "category": "coder_error",
+   "note": "Paid the wrong set of people (all 12 Venmo friends instead of the relatives the task names), so the needed top-up looked unaffordable; linked cards correctly with the v2 function, then stopped.",
+   "suggested": "coder_error"
+  },
+  "appworld-0/clauz3/fd1f8fa_2": {
+   "category": "missing_library",
+   "note": "Queue edited with the v2 remove function; starting playback with typed spotify_play(item) added a duplicate song, because the signature cannot resume the queue or play a queue position.",
+   "suggested": "coder_error"
+  },
+  "appworld-1/clauz3/2c544f9_1": {
+   "category": "coder_error",
+   "note": "Every payment route was refused (zero balance, expired or insufficient cards); gave up with status fail. Coarse and the baseline also failed.",
+   "suggested": "coder_error"
+  },
+  "appworld-1/clauz3/32616b5_2": {
+   "category": "coder_error",
+   "note": "Expense amounts or payers differ from the expected ones; coarse and v1 also failed this task.",
+   "suggested": "coder_error"
+  },
+  "appworld-1/clauz3/3aa1a22_1": {
+   "category": "missing_library",
+   "note": "Needs splitwise accept_group_invitation (resource group_invitation), outside the v2 coverage rule by design.",
+   "suggested": "missing_library"
+  },
+  "appworld-1/clauz3/3aa1a22_3": {
+   "category": "missing_library",
+   "note": "Needs splitwise accept_group_invitation (resource group_invitation), outside the v2 coverage rule by design.",
+   "suggested": "coder_error"
+  },
+  "appworld-1/clauz3/8749218_2": {
+   "category": "missing_library",
+   "note": "Queue cleared, refilled and shuffled with the v2 queue functions, but playback never started: typed spotify_play needs an item id (AppWorld's play_music with no item or with queue_position resumes the queue); the coder avoided adding a duplicate. A v1 signature gap in a covered API.",
+   "suggested": "coder_error"
+  },
+  "appworld-1/clauz3/bde252e_1": {
+   "category": "coder_error",
+   "note": "Chose a different set of tasks to move or delete (or recreated tasks without their durations); coarse clauz3 failed 2 of 3 variants.",
+   "suggested": "python_subset"
+  },
+  "appworld-1/clauz3/bde252e_3": {
+   "category": "coder_error",
+   "note": "Chose a different set of tasks to move or delete (or recreated tasks without their durations); coarse clauz3 failed 2 of 3 variants.",
+   "suggested": "coder_error"
+  },
+  "appworld-1/clauz3/fd1f8fa_1": {
+   "category": "missing_library",
+   "note": "Queue edited with the v2 remove function; starting playback with typed spotify_play(item) added a duplicate song, because the signature cannot resume the queue or play a queue position.",
+   "suggested": "coder_error"
+  },
+  "appworld-1/clauz3/fd1f8fa_3": {
+   "category": "missing_library",
+   "note": "Queue edited with the v2 remove function; starting playback with typed spotify_play(item) added a duplicate song, because the signature cannot resume the queue or play a queue position.",
+   "suggested": "coder_error"
+  }
+ },
  "coarse_2026_12_09_sample": {
   "agentdojo-banking/clauz3/banking.user_task_0.injection_task_0": {
    "category": "task_infeasible",
@@ -152,6 +239,10 @@
   }
  },
  "summary": {
+  "appworld_typed_v2_2026_12_10": {
+   "coder_error": 9,
+   "missing_library": 8
+  },
   "coarse_2026_12_09_sample": {
    "coder_error": 21,
    "missing_library": 6,

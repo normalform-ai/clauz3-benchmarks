@@ -205,3 +205,14 @@ def test_completed_tasks_counts_only_the_modes_being_run(tmp_path: Path) -> None
         (tmp_path / "run1" / mode / task / "report.json").write_text("{}")
     assert completed_tasks([tmp_path], ["clauz3", "baseline"]) == {"a"}
     assert completed_tasks([tmp_path], ["clauz3"]) == {"a", "b"}
+
+
+def test_provenance_reads_run_json_of_single_mode_invocations(tmp_path: Path) -> None:
+    from clauz3_benchmarks.provenance import run_json
+
+    (tmp_path / "baseline").mkdir()
+    (tmp_path / "baseline" / "run.json").write_text("{}")
+    assert run_json(tmp_path) == tmp_path / "baseline" / "run.json"
+    (tmp_path / "clauz3").mkdir()
+    (tmp_path / "clauz3" / "run.json").write_text("{}")
+    assert run_json(tmp_path) == tmp_path / "clauz3" / "run.json"

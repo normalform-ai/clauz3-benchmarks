@@ -341,7 +341,11 @@ def appworld_run(
     """Run paid live AppWorld sessions: clauz3 (UI approvals) and/or the baseline."""
     variant = _variant(library_variant)
     from clauz3_benchmarks.appworld.setup import AppWorldInstall
-    from clauz3_benchmarks.appworld.world import SUITE, AppWorldWorld
+    from clauz3_benchmarks.appworld.world import (
+        SUITE,
+        TYPED_LIBRARY_VERSION,
+        AppWorldWorld,
+    )
 
     install = AppWorldInstall.default()
     if not install.ready():
@@ -370,7 +374,7 @@ def appworld_run(
         max_rounds=max_rounds,
         headed=headed,
     )
-    label = SUITE if variant == "coarse" else f"{SUITE}+typed"
+    label = SUITE if variant == "coarse" else f"{SUITE}+typed-v{TYPED_LIBRARY_VERSION}"
     result = run_suite(
         lambda: [AppWorldWorld(t, install, variant) for t in selected],
         output.resolve(),

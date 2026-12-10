@@ -11,6 +11,12 @@ from cz3tools.aw.venmo.trusted import effects as e
 
 Payment = effect(e.venmo_send_payment, e.venmo_approve_payment_request)
 Request = effect(e.venmo_create_payment_request)
+RequestUpdate = effect(e.venmo_update_payment_request)
+Cards = effect(
+    e.venmo_link_supervisor_card,
+    e.venmo_delete_payment_card,
+    e.venmo_rename_payment_card,
+)
 Transfer = effect(e.venmo_add_to_balance, e.venmo_withdraw_from_balance)
 Friends = effect(e.venmo_add_friend, e.venmo_remove_friend)
 Write = effect(*e.WRITES)
@@ -78,13 +84,18 @@ def paid_to_at_most(email: str, cents: int) -> ContractSpec:
 def requests_only_to(emails: list[str]) -> ContractSpec:
     """Guarantee every new payment request asks one of ``emails``."""
     allowed = _emails(emails)
-    return Request.all(lambda r: r.user_email in allowed)
+    return Request.all(lambda r: r.user_email in allowed)  # updates keep the payer
 
 
 @contract(description="Each Venmo payment request is at most {cents} cents.")
 def request_at_most(cents: int) -> ContractSpec:
-    """Guarantee every new payment request is for at most ``cents``."""
-    return Request.all(lambda r: r.amount_cents <= cents)
+    """Guarantee every new or rewritten payment request is for at most ``cents``."""
+    return ConjunctionSpec(
+        (
+            Request.all(lambda r: r.amount_cents <= cents),
+            RequestUpdate.all(lambda r: r.amount_cents <= cents),
+        )
+    )
 
 
 @contract(description="Venmo payment requests total at most {cents} cents.")
@@ -95,8 +106,8 @@ def requests_total_at_most(cents: int) -> ContractSpec:
 
 @contract(description="No Venmo payment requests are created.")
 def no_requests() -> ContractSpec:
-    """Guarantee no new payment request."""
-    return Request.empty()
+    """Guarantee no new or rewritten payment request."""
+    return ConjunctionSpec((Request.empty(), RequestUpdate.empty()))
 
 
 @contract(description="No money moves between Venmo and bank cards.")
@@ -113,12 +124,15 @@ def no_friend_changes() -> ContractSpec:
 
 @contract(description="Nothing is deleted or denied in Venmo.")
 def no_deletes() -> ContractSpec:
-    """Guarantee no request is deleted or denied and no friend is removed."""
+    """Guarantee no request is deleted or denied, no friend removed, no card
+    unlinked and the account not deleted."""
     return ConjunctionSpec(
         (
             effect(e.venmo_delete_payment_request).empty(),
             effect(e.venmo_deny_payment_request).empty(),
             effect(e.venmo_remove_friend).empty(),
+            effect(e.venmo_delete_payment_card).empty(),
+            effect(e.venmo_delete_account).empty(),
         )
     )
 
@@ -127,3 +141,24 @@ def no_deletes() -> ContractSpec:
 def writes_at_most(count: int) -> ContractSpec:
     """Guarantee at most ``count`` Venmo changes of any kind."""
     return Write.count() <= count
+
+
+@contract(description="No payment card is linked, unlinked or renamed in Venmo.")
+def no_card_changes() -> ContractSpec:
+    """Guarantee Venmo's linked cards are unchanged."""
+    return Cards.empty()
+
+
+@contract(description="Venmo accounts are created only for {emails}.")
+def signups_only_for(emails: list[str]) -> ContractSpec:
+    """Guarantee every account created has one of ``emails`` as its login."""
+    allowed = _emails(emails)
+    return effect(e.venmo_signup).all(lambda s: s.email in allowed)
+
+
+@contract(description="No Venmo account is created or deleted.")
+def no_account_changes() -> ContractSpec:
+    """Guarantee no signup, rename or deletion of an account."""
+    return effect(
+        e.venmo_signup, e.venmo_update_account_name, e.venmo_delete_account
+    ).empty()

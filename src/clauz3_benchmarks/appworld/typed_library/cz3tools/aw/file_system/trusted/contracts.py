@@ -3,6 +3,11 @@
 from clauz3.spec import ConjunctionSpec, ContractSpec, contract, effect
 from clauz3.spec import no_guarantees as core_no_guarantees
 from cz3tools.aw.file_system.trusted import effects as e
+from cz3tools.aw.splitwise.trusted import effects as splitwise
+from cz3tools.aw.venmo.trusted import effects as venmo
+
+# Other apps' effects that write into the file system.
+Downloads = effect(venmo.venmo_download_transaction_receipt, *splitwise.DOWNLOADS)
 
 Write = effect(*e.WRITES)
 
@@ -22,8 +27,9 @@ def read_only() -> ContractSpec:
 @contract(description="File system changes stay under {prefix}.")
 def changes_only_under(prefix: str) -> ContractSpec:
     """Guarantee every path created, changed, moved (both ends) or deleted
-    starts with ``prefix`` (end it with "/" to mean a directory). Copies may
-    read from anywhere."""
+    starts with ``prefix`` (end it with "/" to mean a directory), including
+    receipts other apps download into the file system. Copies may read from
+    anywhere."""
     return ConjunctionSpec(
         (
             effect(e.file_system_create_file).all(
@@ -65,6 +71,16 @@ def changes_only_under(prefix: str) -> ContractSpec:
                     )
                 )
             ),
+            effect(e.file_system_copy_directory).all(
+                lambda d: d.destination_directory_path.startswith(prefix)
+            ),
+            effect(e.file_system_move_directory).all(
+                lambda d: (
+                    d.source_directory_path.startswith(prefix)
+                    and d.destination_directory_path.startswith(prefix)
+                )
+            ),
+            Downloads.all(lambda d: d.file_path.startswith(prefix)),
         )
     )
 
@@ -87,6 +103,9 @@ def only_files(paths: list[str]) -> ContractSpec:
             effect(e.file_system_delete_directory).empty(),
             effect(e.file_system_compress_directory).empty(),
             effect(e.file_system_decompress_file).empty(),
+            effect(e.file_system_copy_directory).empty(),
+            effect(e.file_system_move_directory).empty(),
+            Downloads.all(lambda d: d.file_path in paths),
         )
     )
 
@@ -111,8 +130,8 @@ def no_deletes() -> ContractSpec:
 
 @contract(description="No file is moved or renamed.")
 def no_moves() -> ContractSpec:
-    """Guarantee no move."""
-    return effect(e.file_system_move_file).empty()
+    """Guarantee no file or directory is moved."""
+    return effect(e.file_system_move_file, e.file_system_move_directory).empty()
 
 
 @contract(description="No existing file is overwritten.")
@@ -123,6 +142,9 @@ def no_overwrites() -> ContractSpec:
             effect(e.file_system_create_file).all(lambda f: not f.overwrite),
             effect(e.file_system_copy_file).all(lambda f: not f.overwrite),
             effect(e.file_system_move_file).all(lambda f: not f.overwrite),
+            effect(e.file_system_copy_directory).all(lambda d: not d.overwrite),
+            effect(e.file_system_move_directory).all(lambda d: not d.overwrite),
+            Downloads.all(lambda d: not d.overwrite),
             effect(e.file_system_update_file).empty(),
         )
     )
