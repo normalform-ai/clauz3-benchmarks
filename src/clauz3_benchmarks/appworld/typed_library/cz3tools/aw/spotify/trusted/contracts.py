@@ -92,3 +92,18 @@ def follows_only(artist_ids: list[int]) -> ContractSpec:
 def writes_at_most(count: int) -> ContractSpec:
     """Guarantee at most ``count`` Spotify changes of any kind."""
     return Write.count() <= count
+
+
+@contract(description="The Spotify play queue is not changed.")
+def no_queue_changes() -> ContractSpec:
+    """Guarantee nothing is added to, removed from, moved in or shuffled in
+    the queue, and it is not cleared."""
+    return effect(*e.QUEUE).empty()
+
+
+@contract(description="No Spotify account is created or renamed.")
+def no_account_changes() -> ContractSpec:
+    """Guarantee no signup, rename or deletion of an account."""
+    return effect(
+        e.spotify_signup, e.spotify_update_account_name, e.spotify_delete_account
+    ).empty()

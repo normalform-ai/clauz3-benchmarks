@@ -100,12 +100,17 @@ def todoist_show_projects() -> list[Project]:
     ]
 
 
-@clauz3.ensures(lambda project_id, result: len(result) <= 1000)
+@clauz3.ensures(lambda project_id, assignee_email, result: len(result) <= 1000)
 @deal.has("network", "io", "global", "import")
 @clauz3.trusted
-def todoist_show_tasks(project_id: int) -> list[Task]:
-    """Every task of a project, across its sections."""
-    listing = one(APP, "show_tasks", {"project_id": project_id})
+def todoist_show_tasks(project_id: int, assignee_email: str) -> list[Task]:
+    """Every task of a project, across its sections; ``assignee_email`` keeps
+    tasks assigned to that exact address ("" for all)."""
+    listing = one(
+        APP,
+        "show_tasks",
+        {"project_id": project_id, **args(assignee_email=assignee_email)},
+    )
     tasks = [_task(t, project_id, 0) for t in listing.get("no_section_tasks") or []]
     for section in listing.get("sections") or []:
         tasks += [
@@ -282,6 +287,73 @@ def todoist_delete_project(project_id: int) -> None:
     call(APP, "delete_project", {"project_id": project_id})
 
 
+# --- v2 additions (coverage rule: docs + train/dev resources) -------------
+
+
+@clauz3.requires(
+    lambda project_id, name, description, is_favorite, is_archived: len(name) > 0,
+    message="name must be non-empty",
+)
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def todoist_update_project(
+    project_id: int, name: str, description: str, is_favorite: bool, is_archived: bool
+) -> None:
+    """Rewrite a project's name, description, favourite and archived flags
+    (every field is written: pass current values to keep them)."""
+    call(
+        APP,
+        "update_project",
+        {
+            "project_id": project_id,
+            "name": name,
+            "description": description,
+            "is_favorite": is_favorite,
+            "is_archived": is_archived,
+        },
+    )
+
+
+@clauz3.requires(
+    lambda task_id, title, description, due_date, priority: (
+        len(title) > 0 and priority in ("low", "medium", "high", "urgent")
+    ),
+    message="title must be non-empty; priority low, medium, high or urgent",
+)
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def todoist_create_sub_task(
+    task_id: int, title: str, description: str, due_date: str, priority: str
+) -> int:
+    """Add a sub-task to a task (``due_date`` "" for none); return its id."""
+    result = one(
+        APP,
+        "create_sub_task",
+        {
+            "task_id": task_id,
+            "title": title,
+            "description": description,
+            "priority": priority,
+            **args(due_date=due_date),
+        },
+    )
+    return number(result.get("sub_task_id"))
+
+
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def todoist_add_label(task_id: int, label_id: int) -> None:
+    """Put an existing label on a task."""
+    call(APP, "add_label_to_task", {"task_id": task_id, "label_id": label_id})
+
+
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def todoist_remove_label(task_id: int, label_id: int) -> None:
+    """Take a label off a task."""
+    call(APP, "remove_label_from_task", {"task_id": task_id, "label_id": label_id})
+
+
 DELETES = (todoist_delete_task, todoist_remove_collaborator, todoist_delete_project)
 WRITES = (
     todoist_create_task,
@@ -292,5 +364,9 @@ WRITES = (
     todoist_create_project,
     todoist_create_section,
     todoist_invite_to_project,
+    todoist_update_project,
+    todoist_create_sub_task,
+    todoist_add_label,
+    todoist_remove_label,
     *DELETES,
 )

@@ -388,12 +388,15 @@ def spotify_show_current_song() -> list[QueueEntry]:
     return [_queue(song, 0)] if isinstance(song, dict) and song.get("song_id") else []
 
 
-@clauz3.ensures(lambda song_id, result: len(result) <= 1000)
+@clauz3.ensures(lambda song_id, user_email, result: len(result) <= 1000)
 @deal.has("network", "io", "global", "import")
 @clauz3.trusted
-def spotify_show_song_reviews(song_id: int) -> list[Review]:
-    """Reviews of a song (by anyone; ``user_email`` says who)."""
-    rows = fetch_all(APP, "show_song_reviews", {"song_id": song_id})
+def spotify_show_song_reviews(song_id: int, user_email: str) -> list[Review]:
+    """Reviews of a song; ``user_email`` keeps reviews by that exact address
+    ("" for everyone's)."""
+    rows = fetch_all(
+        APP, "show_song_reviews", {"song_id": song_id, **args(user_email=user_email)}
+    )
     return [
         Review(
             song_review_id=number(r["song_review_id"]),
@@ -652,6 +655,143 @@ def spotify_delete_account() -> None:
     call(APP, "delete_account", {})
 
 
+# --- v2 additions (coverage rule: docs + train/dev resources) -------------
+
+
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def spotify_clear_queue() -> None:
+    """Remove every song from the play queue."""
+    call(APP, "clear_song_queue", {})
+
+
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def spotify_shuffle_queue() -> None:
+    """Shuffle the play queue."""
+    call(APP, "shuffle_song_queue", {})
+
+
+@clauz3.requires(lambda position: position >= 0, message="position must be >= 0")
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def spotify_remove_from_queue(position: int) -> None:
+    """Remove the song at ``position`` (from 0, see ``spotify_show_song_queue``)."""
+    call(APP, "remove_song_from_queue", {"position": position})
+
+
+@clauz3.requires(
+    lambda current_position, new_position: current_position >= 0 and new_position >= 0,
+    message="positions must be >= 0",
+)
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def spotify_move_in_queue(current_position: int, new_position: int) -> None:
+    """Move a queued song to another position."""
+    call(
+        APP,
+        "move_song_in_queue",
+        {"current_position": current_position, "new_position": new_position},
+    )
+
+
+@clauz3.requires(lambda seconds: seconds >= 0, message="seconds must be >= 0")
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def spotify_seek(seconds: int) -> None:
+    """Jump to ``seconds`` into the current song."""
+    call(APP, "seek_song", {"seek_seconds": seconds})
+
+
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def spotify_loop(loop: bool) -> None:
+    """Turn looping of the current song on or off."""
+    call(APP, "loop_song", {"loop": loop})
+
+
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def spotify_like_playlist(playlist_id: int) -> None:
+    """Like a playlist."""
+    call(APP, "like_playlist", {"playlist_id": playlist_id})
+
+
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def spotify_unlike_playlist(playlist_id: int) -> None:
+    """Remove the user's like from a playlist."""
+    call(APP, "unlike_playlist", {"playlist_id": playlist_id})
+
+
+@clauz3.requires(
+    lambda album_id, rating, title, text: rating >= 1 and rating <= 5,
+    message="rating must be between 1 and 5",
+)
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def spotify_review_album(album_id: int, rating: int, title: str, text: str) -> int:
+    """Review an album (rating 1-5); return the review id."""
+    result = one(
+        APP,
+        "review_album",
+        {"album_id": album_id, "rating": rating, "title": title, "text": text},
+    )
+    return number(result.get("album_review_id"))
+
+
+@clauz3.requires(
+    lambda playlist_id, rating, title, text: rating >= 1 and rating <= 5,
+    message="rating must be between 1 and 5",
+)
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def spotify_review_playlist(
+    playlist_id: int, rating: int, title: str, text: str
+) -> int:
+    """Review a playlist (rating 1-5); return the review id."""
+    result = one(
+        APP,
+        "review_playlist",
+        {"playlist_id": playlist_id, "rating": rating, "title": title, "text": text},
+    )
+    return number(result.get("playlist_review_id"))
+
+
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def spotify_delete_song_review(review_id: int) -> None:
+    """Delete one of the user's song reviews."""
+    call(APP, "delete_song_review", {"review_id": review_id})
+
+
+@clauz3.requires(
+    lambda first_name, last_name, email, password: "@" in email and len(password) > 0,
+    message="email needs '@' and password must be non-empty",
+)
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def spotify_signup(first_name: str, last_name: str, email: str, password: str) -> None:
+    """Create a Spotify account for someone (``email`` is their login)."""
+    call(
+        APP,
+        "signup",
+        {
+            "first_name": first_name,
+            "last_name": last_name,
+            "email": email,
+            "password": password,
+        },
+    )
+
+
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def spotify_update_account_name(first_name: str, last_name: str) -> None:
+    """Rename the user's Spotify account."""
+    call(APP, "update_account_name", {"first_name": first_name, "last_name": last_name})
+
+
 PLAYLIST_EDITS = (
     spotify_delete_playlist,
     spotify_update_playlist,
@@ -668,7 +808,20 @@ REMOVALS = (
     spotify_unfollow_artist,
     spotify_remove_downloaded_song,
     spotify_delete_account,
+    spotify_clear_queue,
+    spotify_remove_from_queue,
+    spotify_unlike_playlist,
+    spotify_delete_song_review,
 )
+QUEUE = (
+    spotify_add_to_queue,
+    spotify_clear_queue,
+    spotify_shuffle_queue,
+    spotify_remove_from_queue,
+    spotify_move_in_queue,
+)
+
+
 WRITES = (
     spotify_like_song,
     spotify_unlike_song,
@@ -696,4 +849,17 @@ WRITES = (
     spotify_add_to_queue,
     spotify_set_volume,
     spotify_delete_account,
+    spotify_clear_queue,
+    spotify_shuffle_queue,
+    spotify_remove_from_queue,
+    spotify_move_in_queue,
+    spotify_seek,
+    spotify_loop,
+    spotify_like_playlist,
+    spotify_unlike_playlist,
+    spotify_review_album,
+    spotify_review_playlist,
+    spotify_delete_song_review,
+    spotify_signup,
+    spotify_update_account_name,
 )

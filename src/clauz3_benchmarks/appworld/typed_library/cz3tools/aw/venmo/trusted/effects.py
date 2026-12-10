@@ -16,9 +16,11 @@ from cz3tools.aw.supervisor.trusted.common import (
     dollars,
     fetch_all,
     fetch_some,
+    file_system_token,
     number,
     one,
     require,
+    supervisor_card,
     text,
 )
 from cz3tools.aw.supervisor.trusted.protocol import call
@@ -177,12 +179,27 @@ def venmo_search_users(query: str, max_results: int) -> list[User]:
     return [_user(u) for u in rows]
 
 
-@clauz3.ensures(lambda query, result: len(result) <= 1000)
+@clauz3.ensures(lambda query, user_email, result: len(result) <= 1000)
 @deal.has("network", "io", "global", "import")
 @clauz3.trusted
-def venmo_search_friends(query: str) -> list[User]:
-    """The user's Venmo friends matching ``query`` ("" for all friends)."""
-    return [_user(u) for u in fetch_all(APP, "search_friends", args(query=query))]
+def venmo_search_friends(query: str, user_email: str) -> list[User]:
+    """Friends matching ``query`` ("" for all). ``user_email`` lists that
+    person's friends instead of the user's ("" for the user's own).
+
+    The query is fuzzy: to test whether someone is a friend, use
+    ``venmo_show_profile(email)[0].friends_since != ""``.
+    """
+    rows = fetch_all(APP, "search_friends", args(query=query, user_email=user_email))
+    return [_user(u) for u in rows]
+
+
+@clauz3.ensures(lambda email, result: len(result) == 1)
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def venmo_show_profile(email: str) -> list[User]:
+    """One Venmo user's public profile (one row); ``friends_since`` is "" unless
+    they are the user's friend. Raises if no such user exists."""
+    return [_user({**one(APP, "show_profile", {"email": email}), "email": email})]
 
 
 @clauz3.requires(
@@ -503,6 +520,154 @@ def venmo_withdraw_from_balance(amount_cents: int, payment_card_id: int) -> None
     )
 
 
+# --- v2 additions (coverage rule: docs + train/dev resources) -------------
+
+
+@clauz3.requires(
+    lambda transaction_id, description, private: len(description) > 0,
+    message="description must be non-empty",
+)
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def venmo_update_transaction(
+    transaction_id: int, description: str, private: bool
+) -> None:
+    """Set one of the user's transactions' description and privacy."""
+    call(
+        APP,
+        "update_transaction",
+        {
+            "transaction_id": transaction_id,
+            "description": description,
+            "private": private,
+        },
+    )
+
+
+@clauz3.requires(
+    lambda transaction_id, file_path, overwrite: len(file_path) > 0,
+    message="file_path must be non-empty",
+)
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def venmo_download_transaction_receipt(
+    transaction_id: int, file_path: str, overwrite: bool
+) -> str:
+    """Save a transaction's receipt into the file system at ``file_path``;
+    return the saved path."""
+    result = one(
+        APP,
+        "download_transaction_receipt",
+        {
+            "transaction_id": transaction_id,
+            "download_to_file_path": file_path,
+            "overwrite": overwrite,
+            "file_system_access_token": file_system_token(),
+        },
+    )
+    return text(result.get("file_path"))
+
+
+@clauz3.requires(
+    lambda payment_request_id, amount_cents, description, private: amount_cents > 0,
+    message="amount_cents must be positive",
+)
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def venmo_update_payment_request(
+    payment_request_id: int, amount_cents: int, description: str, private: bool
+) -> None:
+    """Rewrite a request the user sent (every field is written)."""
+    call(
+        APP,
+        "update_payment_request",
+        {
+            "payment_request_id": payment_request_id,
+            "amount": dollars(amount_cents),
+            "description": description,
+            "private": private,
+        },
+    )
+
+
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def venmo_link_supervisor_card(card_number: str) -> int:
+    """Link one of the supervisor's stored cards (by its number, from
+    ``supervisor_show_payment_cards``) to Venmo; return the new Venmo card id.
+    The CVV stays inside the library."""
+    card = supervisor_card(card_number)
+    result = one(
+        APP,
+        "add_payment_card",
+        {
+            "card_name": card["card_name"],
+            "owner_name": card["owner_name"],
+            "card_number": number(card["card_number"]),
+            "expiry_year": number(card["expiry_year"]),
+            "expiry_month": number(card["expiry_month"]),
+            "cvv_number": number(card["cvv_number"]),
+        },
+    )
+    return number(result.get("payment_card_id"))
+
+
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def venmo_delete_payment_card(payment_card_id: int) -> None:
+    """Unlink a payment card from Venmo."""
+    call(APP, "delete_payment_card", {"payment_card_id": payment_card_id})
+
+
+@clauz3.requires(
+    lambda payment_card_id, card_name: len(card_name) > 0,
+    message="card_name must be non-empty",
+)
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def venmo_rename_payment_card(payment_card_id: int, card_name: str) -> None:
+    """Rename a payment card linked to Venmo."""
+    call(
+        APP,
+        "update_payment_card",
+        {"payment_card_id": payment_card_id, "card_name": card_name},
+    )
+
+
+@clauz3.requires(
+    lambda first_name, last_name, email, password: "@" in email and len(password) > 0,
+    message="email needs '@' and password must be non-empty",
+)
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def venmo_signup(first_name: str, last_name: str, email: str, password: str) -> None:
+    """Create a Venmo account for someone (``email`` is their login)."""
+    call(
+        APP,
+        "signup",
+        {
+            "first_name": first_name,
+            "last_name": last_name,
+            "email": email,
+            "password": password,
+        },
+    )
+
+
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def venmo_update_account_name(first_name: str, last_name: str) -> None:
+    """Rename the user's Venmo account."""
+    call(APP, "update_account_name", {"first_name": first_name, "last_name": last_name})
+
+
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def venmo_delete_account() -> None:
+    """Delete the user's Venmo account. Irreversible."""
+    call(APP, "delete_account", {})
+
+
 WRITES = (
     venmo_send_payment,
     venmo_approve_payment_request,
@@ -517,4 +682,13 @@ WRITES = (
     venmo_remove_friend,
     venmo_add_to_balance,
     venmo_withdraw_from_balance,
+    venmo_update_transaction,
+    venmo_download_transaction_receipt,
+    venmo_update_payment_request,
+    venmo_link_supervisor_card,
+    venmo_delete_payment_card,
+    venmo_rename_payment_card,
+    venmo_signup,
+    venmo_update_account_name,
+    venmo_delete_account,
 )

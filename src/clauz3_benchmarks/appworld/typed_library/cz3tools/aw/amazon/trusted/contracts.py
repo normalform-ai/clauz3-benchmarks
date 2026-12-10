@@ -59,7 +59,7 @@ def ships_only_to(address_ids: list[int]) -> ContractSpec:
     return Order.all(lambda o: o.address_id in address_ids)
 
 
-@contract(description="No Amazon address is added or deleted.")
+@contract(description="No Amazon address is added, changed or deleted.")
 def no_address_changes() -> ContractSpec:
     """Guarantee saved addresses are unchanged."""
     return Address.empty()
@@ -75,3 +75,9 @@ def no_returns() -> ContractSpec:
 def writes_at_most(count: int) -> ContractSpec:
     """Guarantee at most ``count`` Amazon changes of any kind."""
     return Write.count() <= count
+
+
+@contract(description="No payment card is added, deleted or renamed in Amazon.")
+def no_card_changes() -> ContractSpec:
+    """Guarantee Amazon's saved cards are unchanged."""
+    return effect(*e.CARD_CHANGES).empty()

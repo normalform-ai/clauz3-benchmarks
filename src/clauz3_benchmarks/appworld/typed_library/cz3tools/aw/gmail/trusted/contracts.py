@@ -14,7 +14,7 @@ from cz3tools.aw.gmail.trusted import effects as e
 Write = effect(*e.WRITES)
 Outgoing = effect(*e.OUTGOING)
 Body = effect(e.gmail_send_email, e.gmail_reply_to_email)
-Forward = effect(e.gmail_forward_email)
+Forward = effect(*e.FORWARDS)
 MAX_ALLOWED = 5
 
 
@@ -86,10 +86,10 @@ def bodies_never_contain(substring: str) -> ContractSpec:
     return Body.all(lambda m: substring not in m.body)
 
 
-@contract(description="No Gmail thread is deleted.")
+@contract(description="No Gmail thread or email is deleted.")
 def no_deletes() -> ContractSpec:
-    """Guarantee no thread is deleted."""
-    return effect(e.gmail_delete_thread).empty()
+    """Guarantee no thread or single email is deleted."""
+    return effect(*e.DELETES).empty()
 
 
 @contract(description="At most {count} changes are made in Gmail.")

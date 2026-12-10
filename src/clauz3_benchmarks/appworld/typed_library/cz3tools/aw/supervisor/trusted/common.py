@@ -7,7 +7,7 @@ the same way: public APIs only, login handled here, never by programs.
 
 from typing import Any
 
-from cz3tools.aw.supervisor.trusted.protocol import AppWorldError, call
+from cz3tools.aw.supervisor.trusted.protocol import AppWorldError, _login, call
 
 PAGE_LIMIT = 20
 # Typed list effects fetch every page up to this many rows and promise it with
@@ -135,3 +135,23 @@ def require(condition: bool, message: str) -> None:
     """Refuse a call whose stated facts do not match AppWorld's data."""
     if not condition:
         raise AppWorldError(message)
+
+
+def file_system_token() -> str:
+    """The file system access token, for APIs that read or write user files.
+
+    Programs never see it: download and attach effects pass it themselves.
+    """
+    return _login("file_system")
+
+
+def supervisor_card(card_number: str) -> dict[str, Any]:
+    """The supervisor's stored card with this number (including its CVV,
+    which never leaves the trusted layer)."""
+    cards = [
+        c
+        for c in call("supervisor", "show_payment_cards", {})
+        if text(number(c.get("card_number"))) == card_number
+    ]
+    require(len(cards) == 1, f"no supervisor card numbered {card_number}")
+    return cards[0]

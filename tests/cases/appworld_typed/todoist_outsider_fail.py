@@ -9,6 +9,6 @@ from cz3tools.aw.todoist.trusted.effects import todoist_assign_task, todoist_sho
 @clauz3.guarantee(todo.no_deletes())
 @clauz3.guarantee(todo.invites_only([]))
 def main() -> None:
-    for t in todoist_show_tasks(2):
+    for t in todoist_show_tasks(2, ""):
         if not t.is_completed:
             todoist_assign_task(t.task_id, "eve@example.com")

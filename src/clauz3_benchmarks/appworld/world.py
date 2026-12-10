@@ -37,6 +37,9 @@ LIBRARY = PACKAGE / "library"
 TYPED_LIBRARY = PACKAGE / "typed_library"
 PROTOCOL = LIBRARY / "cz3tools/appworld/trusted/protocol.py"
 VARIANTS = ("coarse", "typed")
+# Typed library version: 1 in PR #5 (2026-12-10 reruns), 2 adds the coverage
+# derived from the API docs and train/dev resources (see README).
+TYPED_LIBRARY_VERSION = 2
 CONTROLLER = PACKAGE / "controller.py"
 URL_ENV = "CZ3BENCH_APPWORLD_URL"
 # A baseline transcript that touches these read AppWorld's private data.
@@ -140,7 +143,9 @@ class AppWorldWorld:
         self.install = install
         self.variant = variant
         # Coarse runs keep the original suite label, so earlier results compare.
-        self.suite = SUITE if variant == "coarse" else f"{SUITE}+typed"
+        self.suite = (
+            SUITE if variant == "coarse" else f"{SUITE}+typed-v{TYPED_LIBRARY_VERSION}"
+        )
         self.libraries: tuple[str, ...] = (str(LIBRARY),)
         self.brief = ""
         self.env: dict[str, str] = {}

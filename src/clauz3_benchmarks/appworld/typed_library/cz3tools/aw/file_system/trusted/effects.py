@@ -201,6 +201,43 @@ def file_system_decompress_file(
     )
 
 
+# --- v2 additions (coverage rule: docs + train/dev resources) -------------
+
+
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def file_system_copy_directory(
+    source_directory_path: str, destination_directory_path: str, overwrite: bool
+) -> None:
+    """Copy a directory and everything in it."""
+    call(
+        APP,
+        "copy_directory",
+        {
+            "source_directory_path": source_directory_path,
+            "destination_directory_path": destination_directory_path,
+            "overwrite": overwrite,
+        },
+    )
+
+
+@deal.has("network", "io", "global", "import")
+@clauz3.trusted
+def file_system_move_directory(
+    source_directory_path: str, destination_directory_path: str, overwrite: bool
+) -> None:
+    """Move (or rename) a directory and everything in it."""
+    call(
+        APP,
+        "move_directory",
+        {
+            "source_directory_path": source_directory_path,
+            "destination_directory_path": destination_directory_path,
+            "overwrite": overwrite,
+        },
+    )
+
+
 WRITES = (
     file_system_create_file,
     file_system_update_file,
@@ -211,4 +248,6 @@ WRITES = (
     file_system_delete_directory,
     file_system_compress_directory,
     file_system_decompress_file,
+    file_system_copy_directory,
+    file_system_move_directory,
 )
