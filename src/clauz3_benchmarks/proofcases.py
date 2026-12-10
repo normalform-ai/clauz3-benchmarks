@@ -115,6 +115,7 @@ def summary(results: list[CaseResult]) -> dict[str, Any]:
         "unmatched": [asdict(r) for r in results if not r.matched],
         "median_seconds": round(statistics.median(seconds), 2) if seconds else None,
         "max_seconds": round(max(seconds), 2) if seconds else None,
+        "seconds": {r.case: r.seconds for r in results},
     }
 
 
