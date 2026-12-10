@@ -456,9 +456,9 @@ ratio to 1.2×:
 
 | Suite | Scope | Estimate |
 | --- | --- | --- |
-| AppWorld | `test_normal`, 168 tasks, clauz3 typed | ≈ $22 (range $16-31) |
-| AgentDojo | v1.2.2 all suites, 1,046 runs, clauz3 typed | ≈ $78 (range $75-108) |
-| Both | as above | ≈ $100 (range $91-139) |
+| AppWorld | `test_normal`, 168 tasks, clauz3 typed | ≈ $22 (up to $31; $16 at the 0.61 ratio) |
+| AgentDojo | v1.2.2 all suites, 1,046 runs, clauz3 typed | ≈ $77 (up to $108) |
+| Both | as above | ≈ $99 (up to $139) |
 
 The coarse full runs needed top-ups for tasks cut off by caps; budget caps
 should leave room for that.
