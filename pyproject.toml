@@ -33,6 +33,8 @@ packages = ["src/clauz3_benchmarks"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "src"]
+# clauz3's vendored solver emits an astroid DeprecationWarning per node visited.
+filterwarnings = ["ignore:importing .* from 'astroid' is deprecated:DeprecationWarning"]
 addopts = "--doctest-modules --ignore-glob=*/controller.py --ignore-glob=*/library/* --ignore-glob=*/typed_library/* --ignore-glob=*/typed/*/trusted/* --ignore-glob=tests/cases/*"
 
 [tool.ruff.lint]
