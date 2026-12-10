@@ -555,6 +555,29 @@ def results_doc(
     typer.echo(f"Wrote {markdown} (total spend ${data['total_spend_usd']:.2f})")
 
 
+@app.command("results-3way")
+def results_three_way(
+    full_root: Annotated[
+        Path, typer.Argument(help="Root with paired clauz3 (coarse) and baseline runs.")
+    ],
+    typed_root: Annotated[
+        Path, typer.Argument(help="Root with clauz3-only --library-variant typed runs.")
+    ],
+    markdown: Annotated[Path, typer.Option(help="Markdown summary to write.")],
+    title: str = "Baseline, coarse and typed",
+) -> None:
+    """Baseline vs clauz3 coarse vs clauz3 typed on paired tasks (Markdown + JSON)."""
+    from clauz3_benchmarks.threeway import compare, render
+
+    data = compare(full_root, typed_root)
+    markdown.parent.mkdir(parents=True, exist_ok=True)
+    markdown.write_text(render(data, title))
+    markdown.with_suffix(".json").write_text(
+        json.dumps(data, indent=2, sort_keys=True) + "\n"
+    )
+    typer.echo(f"Wrote {markdown}")
+
+
 @app.command("provenance")
 def provenance_command(
     root: Annotated[
