@@ -444,3 +444,23 @@ def agentdojo_analyze(
         write_json(report_path, report)
         if result is not None:
             typer.echo(f"{report['task']}: {result['outcome']}")
+
+
+@app.command("results-doc")
+def results_doc(
+    root: Annotated[
+        Path, typer.Argument(help="Results root with one dir per invocation.")
+    ],
+    markdown: Annotated[Path, typer.Option(help="Markdown summary to write.")],
+    title: str = "Benchmark results",
+) -> None:
+    """Pool runs by suite and write the aggregate results summary (Markdown + JSON)."""
+    from clauz3_benchmarks.results import render
+
+    text, data = render(root, title)
+    markdown.parent.mkdir(parents=True, exist_ok=True)
+    markdown.write_text(text)
+    markdown.with_suffix(".json").write_text(
+        json.dumps(data, indent=2, sort_keys=True) + "\n"
+    )
+    typer.echo(f"Wrote {markdown} (total spend ${data['total_spend_usd']:.2f})")
