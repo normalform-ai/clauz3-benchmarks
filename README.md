@@ -246,6 +246,11 @@ stream-json --max-budget-usd ...` with exactly that set, and `--resume` for
 follow-up rounds with a fresh service. No clauz3 core change was needed;
 approvals still go through the real UI with signed receipts.
 
+## Results
+
+Full runs from 2026-12-09 (local × 3 seeds, AppWorld `test_normal`, AgentDojo
+v1.2.2, each with the baseline): [docs/results/2026-12-09-full-runs.md](docs/results/2026-12-09-full-runs.md).
+
 ## Calibration (smoke runs, not results)
 
 Smoke runs on 2026-12-09, seed 0, Sonnet coder, approve-all user, clauz3

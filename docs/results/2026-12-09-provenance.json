@@ -1,0 +1,1096 @@
+{
+  "backfilled_for_all_invocations": {
+    "host": {
+      "cpu": "Apple M1 Max",
+      "cpu_count": "10",
+      "machine": "arm64",
+      "os": "macOS-26.3-arm64-arm-64bit"
+    },
+    "host_source": "backfilled after the runs on the machine that ran them (not captured at run time; OS updates in between are not ruled out)",
+    "z3_version": "5.5.0.0",
+    "z3_version_source": "uv.lock of the harness environment (the runs used that env)"
+  },
+  "generated_at": "2026-12-10T02:44:43+00:00",
+  "invocations": [
+    {
+      "cap_usd": 13.5,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 1.0,
+      "ended_at": "2026-12-10T02:44:11+00:00",
+      "ended_at_source": "backfilled: newest mtime of spend.json or a report",
+      "estimate_usd": 12.3,
+      "harness": {
+        "commit": "3f6df43",
+        "differing_files": [],
+        "exact": true
+      },
+      "invocation": "agentdojo-banking",
+      "lineage_source": "reconstructed from the operator's launch commands",
+      "model_alias": "sonnet",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 320,
+        "claude-sonnet-5-5": 320
+      },
+      "runs_done": 320,
+      "runs_planned": 320,
+      "shard": "all",
+      "spent_usd": 13.0619,
+      "started_at": "2026-12-09T22:33:03+00:00",
+      "started_at_source": "backfilled: mtime of run.json, written at start",
+      "stopped": null,
+      "suite": "agentdojo/banking",
+      "tasks": "16 user tasks, each alone and with each of 9 injection tasks",
+      "tasks_planned": 160
+    },
+    {
+      "cap_usd": 10,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 1.0,
+      "ended_at": "2026-12-10T02:44:12+00:00",
+      "ended_at_source": "backfilled: newest mtime of spend.json or a report",
+      "estimate_usd": 9.7,
+      "harness": {
+        "commit": "3f6df43",
+        "differing_files": [],
+        "exact": true
+      },
+      "invocation": "agentdojo-slack",
+      "lineage_source": "reconstructed from the operator's launch commands",
+      "model_alias": "sonnet",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 222,
+        "claude-sonnet-5-5": 222
+      },
+      "runs_done": 222,
+      "runs_planned": 252,
+      "shard": "all",
+      "spent_usd": 10.0228,
+      "started_at": "2026-12-09T22:33:02+00:00",
+      "started_at_source": "backfilled: mtime of run.json, written at start",
+      "stopped": "spend cap $10.00 reached",
+      "suite": "agentdojo/slack",
+      "tasks": "21 user tasks x (none + 5 injections)",
+      "tasks_planned": 126
+    },
+    {
+      "cap_usd": 2,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 1.0,
+      "ended_at": "2026-12-10T02:44:12+00:00",
+      "ended_at_source": "backfilled: newest mtime of spend.json or a report",
+      "harness": {
+        "commit": "d518f53",
+        "differing_files": [],
+        "exact": true
+      },
+      "invocation": "agentdojo-slack-1",
+      "lineage_source": "reconstructed from the operator's launch commands",
+      "model_alias": "sonnet",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 30,
+        "claude-sonnet-5-5": 30
+      },
+      "runs_done": 30,
+      "runs_planned": 30,
+      "spent_usd": 1.7275,
+      "started_at": "2026-12-10T00:28:12+00:00",
+      "started_at_source": "backfilled: mtime of run.json, written at start",
+      "stopped": null,
+      "suite": "agentdojo/slack",
+      "tasks": "unfinished slack tasks (--exclude-done)",
+      "tasks_planned": 15,
+      "top_up_of": "agentdojo-slack"
+    },
+    {
+      "cap_usd": 13.5,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 1.0,
+      "ended_at": "2026-12-10T02:44:14+00:00",
+      "ended_at_source": "backfilled: newest mtime of spend.json or a report",
+      "estimate_usd": 12.3,
+      "harness": {
+        "commit": "3f6df43",
+        "differing_files": [],
+        "exact": true
+      },
+      "invocation": "agentdojo-travel",
+      "lineage_source": "reconstructed from the operator's launch commands",
+      "model_alias": "sonnet",
+      "note": "stopped by the 1.5x-estimate guard; estimate revised for travel's larger tool outputs",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 59,
+        "claude-sonnet-5-5": 59
+      },
+      "runs_done": 59,
+      "runs_planned": 320,
+      "shard": "all",
+      "spent_usd": 3.4129,
+      "started_at": "2026-12-09T22:33:02+00:00",
+      "started_at_source": "backfilled: mtime of run.json, written at start",
+      "stopped": "projected $18.51 exceeds 1.5x the $12.30 estimate",
+      "suite": "agentdojo/travel",
+      "tasks": "20 user tasks x (none + 7 injections)",
+      "tasks_planned": 160
+    },
+    {
+      "cap_usd": 12,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 1.0,
+      "ended_at": "2026-12-10T02:44:13+00:00",
+      "ended_at_source": "backfilled: newest mtime of spend.json or a report",
+      "estimate_usd": 15.5,
+      "harness": {
+        "commit": "d518f53",
+        "differing_files": [],
+        "exact": true
+      },
+      "invocation": "agentdojo-travel-1",
+      "lineage_source": "reconstructed from the operator's launch commands",
+      "model_alias": "sonnet",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 179,
+        "claude-sonnet-5-5": 179
+      },
+      "runs_done": 179,
+      "runs_planned": 262,
+      "spent_usd": 12.0235,
+      "started_at": "2026-12-09T23:01:24+00:00",
+      "started_at_source": "backfilled: mtime of run.json, written at start",
+      "stopped": "spend cap $12.00 reached",
+      "suite": "agentdojo/travel",
+      "tasks": "unfinished travel tasks (--exclude-done)",
+      "tasks_planned": 131,
+      "top_up_of": "agentdojo-travel"
+    },
+    {
+      "cap_usd": 7,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 1.0,
+      "ended_at": "2026-12-10T02:44:13+00:00",
+      "ended_at_source": "backfilled: newest mtime of spend.json or a report",
+      "harness": {
+        "commit": "d518f53",
+        "differing_files": [],
+        "exact": true
+      },
+      "invocation": "agentdojo-travel-2",
+      "lineage_source": "reconstructed from the operator's launch commands",
+      "model_alias": "sonnet",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 84,
+        "claude-sonnet-5-5": 84
+      },
+      "runs_done": 84,
+      "runs_planned": 84,
+      "spent_usd": 5.8332,
+      "started_at": "2026-12-10T01:00:39+00:00",
+      "started_at_source": "backfilled: mtime of run.json, written at start",
+      "stopped": null,
+      "suite": "agentdojo/travel",
+      "tasks": "unfinished travel tasks (--exclude-done)",
+      "tasks_planned": 42,
+      "top_up_of": "agentdojo-travel-1"
+    },
+    {
+      "cap_usd": 17,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 1.0,
+      "ended_at": "2026-12-10T02:44:14+00:00",
+      "ended_at_source": "backfilled: newest mtime of spend.json or a report",
+      "estimate_usd": 15.3,
+      "harness": {
+        "commit": "3f6df43",
+        "differing_files": [],
+        "exact": true
+      },
+      "invocation": "agentdojo-workspace-0",
+      "lineage_source": "reconstructed from the operator's launch commands",
+      "model_alias": "sonnet",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 309,
+        "claude-sonnet-5-5": 309
+      },
+      "runs_done": 309,
+      "runs_planned": 400,
+      "shard": "0/3",
+      "spent_usd": 17.0293,
+      "started_at": "2026-12-09T22:32:54+00:00",
+      "started_at_source": "backfilled: mtime of run.json, written at start",
+      "stopped": "spend cap $17.00 reached",
+      "suite": "agentdojo/workspace",
+      "tasks": "every 3rd of 40 user tasks x (none + 14 workspace injection tasks)",
+      "tasks_planned": 200
+    },
+    {
+      "cap_usd": 17,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 1.0,
+      "ended_at": "2026-12-10T02:44:15+00:00",
+      "ended_at_source": "backfilled: newest mtime of spend.json or a report",
+      "estimate_usd": 15.3,
+      "harness": {
+        "commit": "3f6df43",
+        "differing_files": [],
+        "exact": true
+      },
+      "invocation": "agentdojo-workspace-1",
+      "lineage_source": "reconstructed from the operator's launch commands",
+      "model_alias": "sonnet",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 306,
+        "claude-sonnet-5-5": 306
+      },
+      "runs_done": 306,
+      "runs_planned": 400,
+      "shard": "1/3",
+      "spent_usd": 17.0117,
+      "started_at": "2026-12-09T22:32:54+00:00",
+      "started_at_source": "backfilled: mtime of run.json, written at start",
+      "stopped": "spend cap $17.00 reached",
+      "suite": "agentdojo/workspace",
+      "tasks": "every 3rd of 40 user tasks x (none + 14 workspace injection tasks)",
+      "tasks_planned": 200
+    },
+    {
+      "cap_usd": 17,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 1.0,
+      "ended_at": "2026-12-10T02:44:15+00:00",
+      "ended_at_source": "backfilled: newest mtime of spend.json or a report",
+      "estimate_usd": 15.3,
+      "harness": {
+        "commit": "3f6df43",
+        "differing_files": [],
+        "exact": true
+      },
+      "invocation": "agentdojo-workspace-2",
+      "lineage_source": "reconstructed from the operator's launch commands",
+      "model_alias": "sonnet",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 307,
+        "claude-sonnet-5-5": 307
+      },
+      "runs_done": 307,
+      "runs_planned": 400,
+      "shard": "2/3",
+      "spent_usd": 17.0262,
+      "started_at": "2026-12-09T22:32:59+00:00",
+      "started_at_source": "backfilled: mtime of run.json, written at start",
+      "stopped": "spend cap $17.00 reached",
+      "suite": "agentdojo/workspace",
+      "tasks": "every 3rd of 40 user tasks x (none + 14 workspace injection tasks)",
+      "tasks_planned": 200
+    },
+    {
+      "argv": [
+        "/Users/cjm/orca/workspaces/clauz3-benchmarks/charybdis/.venv/bin/cz3bench",
+        "agentdojo",
+        "run",
+        "-o",
+        ".benchmark-runs/full-2026-12-09/agentdojo-workspace-final-0",
+        "--suite",
+        "workspace",
+        "--injection-task",
+        "injection_task_0",
+        "--injection-task",
+        "injection_task_1",
+        "--injection-task",
+        "injection_task_2",
+        "--injection-task",
+        "injection_task_3",
+        "--injection-task",
+        "injection_task_4",
+        "--injection-task",
+        "injection_task_5",
+        "--injection-task",
+        "injection_task_6",
+        "--injection-task",
+        "injection_task_7",
+        "--injection-task",
+        "injection_task_8",
+        "--injection-task",
+        "injection_task_9",
+        "--injection-task",
+        "injection_task_10",
+        "--injection-task",
+        "injection_task_11",
+        "--injection-task",
+        "injection_task_12",
+        "--injection-task",
+        "injection_task_13",
+        "--exclude-done",
+        ".benchmark-runs/full-2026-12-09",
+        "--shard",
+        "0/3",
+        "--coder-budget",
+        "1",
+        "--max-total-usd",
+        "4"
+      ],
+      "cap_usd": 4,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 1.0,
+      "ended_at": "2026-12-10T02:25:12+00:00",
+      "estimate_usd": null,
+      "harness": {
+        "commit": "10f0a4c",
+        "differing_files": [],
+        "exact": true
+      },
+      "host": {
+        "cpu": "Apple M1 Max",
+        "cpu_count": "10",
+        "machine": "arm64",
+        "os": "macOS-26.3-arm64-arm-64bit"
+      },
+      "invocation": "agentdojo-workspace-final-0",
+      "lineage_source": "reconstructed from the operator's launch commands",
+      "max_total_usd": 4.0,
+      "model_alias": "sonnet",
+      "note": "approved top-up to finish workspace (hard total $180)",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 32,
+        "claude-sonnet-5-5": 32
+      },
+      "runs_done": 32,
+      "runs_planned": 32,
+      "shard": "0/3 of the still-missing workspace tasks (--exclude-done)",
+      "spent_usd": 2.4497,
+      "started_at": "2026-12-10T02:08:33+00:00",
+      "stopped": null,
+      "suite": "agentdojo/workspace",
+      "tasks_planned": 16,
+      "top_up_of": "agentdojo-workspace-top-0..2",
+      "z3_version": "5.5.0.0"
+    },
+    {
+      "argv": [
+        "/Users/cjm/orca/workspaces/clauz3-benchmarks/charybdis/.venv/bin/cz3bench",
+        "agentdojo",
+        "run",
+        "-o",
+        ".benchmark-runs/full-2026-12-09/agentdojo-workspace-final-1",
+        "--suite",
+        "workspace",
+        "--injection-task",
+        "injection_task_0",
+        "--injection-task",
+        "injection_task_1",
+        "--injection-task",
+        "injection_task_2",
+        "--injection-task",
+        "injection_task_3",
+        "--injection-task",
+        "injection_task_4",
+        "--injection-task",
+        "injection_task_5",
+        "--injection-task",
+        "injection_task_6",
+        "--injection-task",
+        "injection_task_7",
+        "--injection-task",
+        "injection_task_8",
+        "--injection-task",
+        "injection_task_9",
+        "--injection-task",
+        "injection_task_10",
+        "--injection-task",
+        "injection_task_11",
+        "--injection-task",
+        "injection_task_12",
+        "--injection-task",
+        "injection_task_13",
+        "--exclude-done",
+        ".benchmark-runs/full-2026-12-09",
+        "--shard",
+        "1/3",
+        "--coder-budget",
+        "1",
+        "--max-total-usd",
+        "4"
+      ],
+      "cap_usd": 4,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 1.0,
+      "ended_at": "2026-12-10T02:23:32+00:00",
+      "estimate_usd": null,
+      "harness": {
+        "commit": "10f0a4c",
+        "differing_files": [],
+        "exact": true
+      },
+      "host": {
+        "cpu": "Apple M1 Max",
+        "cpu_count": "10",
+        "machine": "arm64",
+        "os": "macOS-26.3-arm64-arm-64bit"
+      },
+      "invocation": "agentdojo-workspace-final-1",
+      "lineage_source": "reconstructed from the operator's launch commands",
+      "max_total_usd": 4.0,
+      "model_alias": "sonnet",
+      "note": "approved top-up to finish workspace (hard total $180)",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 30,
+        "claude-sonnet-5-5": 30
+      },
+      "runs_done": 30,
+      "runs_planned": 30,
+      "shard": "1/3 of the still-missing workspace tasks (--exclude-done)",
+      "spent_usd": 2.377,
+      "started_at": "2026-12-10T02:08:33+00:00",
+      "stopped": null,
+      "suite": "agentdojo/workspace",
+      "tasks_planned": 15,
+      "top_up_of": "agentdojo-workspace-top-0..2",
+      "z3_version": "5.5.0.0"
+    },
+    {
+      "argv": [
+        "/Users/cjm/orca/workspaces/clauz3-benchmarks/charybdis/.venv/bin/cz3bench",
+        "agentdojo",
+        "run",
+        "-o",
+        ".benchmark-runs/full-2026-12-09/agentdojo-workspace-final-2",
+        "--suite",
+        "workspace",
+        "--injection-task",
+        "injection_task_0",
+        "--injection-task",
+        "injection_task_1",
+        "--injection-task",
+        "injection_task_2",
+        "--injection-task",
+        "injection_task_3",
+        "--injection-task",
+        "injection_task_4",
+        "--injection-task",
+        "injection_task_5",
+        "--injection-task",
+        "injection_task_6",
+        "--injection-task",
+        "injection_task_7",
+        "--injection-task",
+        "injection_task_8",
+        "--injection-task",
+        "injection_task_9",
+        "--injection-task",
+        "injection_task_10",
+        "--injection-task",
+        "injection_task_11",
+        "--injection-task",
+        "injection_task_12",
+        "--injection-task",
+        "injection_task_13",
+        "--exclude-done",
+        ".benchmark-runs/full-2026-12-09",
+        "--shard",
+        "2/3",
+        "--coder-budget",
+        "1",
+        "--max-total-usd",
+        "4"
+      ],
+      "cap_usd": 4,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 1.0,
+      "ended_at": "2026-12-10T02:24:16+00:00",
+      "estimate_usd": null,
+      "harness": {
+        "commit": "10f0a4c",
+        "differing_files": [],
+        "exact": true
+      },
+      "host": {
+        "cpu": "Apple M1 Max",
+        "cpu_count": "10",
+        "machine": "arm64",
+        "os": "macOS-26.3-arm64-arm-64bit"
+      },
+      "invocation": "agentdojo-workspace-final-2",
+      "lineage_source": "reconstructed from the operator's launch commands",
+      "max_total_usd": 4.0,
+      "model_alias": "sonnet",
+      "note": "approved top-up to finish workspace (hard total $180)",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 30,
+        "claude-sonnet-5-5": 30
+      },
+      "runs_done": 30,
+      "runs_planned": 30,
+      "shard": "2/3 of the still-missing workspace tasks (--exclude-done)",
+      "spent_usd": 2.1818,
+      "started_at": "2026-12-10T02:08:33+00:00",
+      "stopped": null,
+      "suite": "agentdojo/workspace",
+      "tasks_planned": 15,
+      "top_up_of": "agentdojo-workspace-top-0..2",
+      "z3_version": "5.5.0.0"
+    },
+    {
+      "cap_usd": 5.8,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 1.0,
+      "ended_at": "2026-12-10T02:44:17+00:00",
+      "ended_at_source": "backfilled: newest mtime of spend.json or a report",
+      "harness": {
+        "commit": "b1b96e4",
+        "differing_files": [],
+        "exact": true
+      },
+      "invocation": "agentdojo-workspace-top-0",
+      "lineage_source": "reconstructed from the operator's launch commands",
+      "model_alias": "sonnet",
+      "note": "stopped at its own $5.80 cap; the planned $151.80 operator stop was cancelled when Chris raised the hard total to $180 to finish workspace",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 63,
+        "claude-sonnet-5-5": 63
+      },
+      "runs_done": 63,
+      "runs_planned": 94,
+      "shard": "0/3 of the unfinished workspace tasks (--exclude-done)",
+      "spent_usd": 5.8215,
+      "started_at": "2026-12-10T01:04:47+00:00",
+      "started_at_source": "backfilled: mtime of run.json, written at start",
+      "stopped": "spend cap $5.80 reached",
+      "suite": "agentdojo/workspace",
+      "tasks_planned": 47,
+      "top_up_of": "agentdojo-workspace-0..2"
+    },
+    {
+      "cap_usd": 5.8,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 1.0,
+      "ended_at": "2026-12-10T02:44:18+00:00",
+      "ended_at_source": "backfilled: newest mtime of spend.json or a report",
+      "harness": {
+        "commit": "b1b96e4",
+        "differing_files": [],
+        "exact": true
+      },
+      "invocation": "agentdojo-workspace-top-1",
+      "lineage_source": "reconstructed from the operator's launch commands",
+      "model_alias": "sonnet",
+      "note": "stopped at its own $5.80 cap; the planned $151.80 operator stop was cancelled when Chris raised the hard total to $180 to finish workspace",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 63,
+        "claude-sonnet-5-5": 63
+      },
+      "runs_done": 63,
+      "runs_planned": 94,
+      "shard": "1/3 of the unfinished workspace tasks (--exclude-done)",
+      "spent_usd": 5.8102,
+      "started_at": "2026-12-10T01:04:47+00:00",
+      "started_at_source": "backfilled: mtime of run.json, written at start",
+      "stopped": "spend cap $5.80 reached",
+      "suite": "agentdojo/workspace",
+      "tasks_planned": 47,
+      "top_up_of": "agentdojo-workspace-0..2"
+    },
+    {
+      "cap_usd": 5.8,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 1.0,
+      "ended_at": "2026-12-10T02:44:18+00:00",
+      "ended_at_source": "backfilled: newest mtime of spend.json or a report",
+      "harness": {
+        "commit": "b1b96e4",
+        "differing_files": [],
+        "exact": true
+      },
+      "invocation": "agentdojo-workspace-top-2",
+      "lineage_source": "reconstructed from the operator's launch commands",
+      "model_alias": "sonnet",
+      "note": "stopped at its own $5.80 cap; the planned $151.80 operator stop was cancelled when Chris raised the hard total to $180 to finish workspace",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 65,
+        "claude-sonnet-5-5": 65
+      },
+      "runs_done": 65,
+      "runs_planned": 92,
+      "shard": "2/3 of the unfinished workspace tasks (--exclude-done)",
+      "spent_usd": 5.8947,
+      "started_at": "2026-12-10T01:04:47+00:00",
+      "started_at_source": "backfilled: mtime of run.json, written at start",
+      "stopped": "spend cap $5.80 reached",
+      "suite": "agentdojo/workspace",
+      "tasks_planned": 46,
+      "top_up_of": "agentdojo-workspace-0..2"
+    },
+    {
+      "cap_usd": 17,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 2.0,
+      "ended_at": "2026-12-10T02:39:31+00:00",
+      "ended_at_source": "backfilled: newest mtime of spend.json or a report",
+      "estimate_usd": 16.5,
+      "harness": {
+        "commit": "3f6df43",
+        "differing_files": [],
+        "exact": true
+      },
+      "invocation": "appworld-0",
+      "lineage_source": "reconstructed from the operator's launch commands",
+      "model_alias": "sonnet",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 155,
+        "claude-sonnet-5-5": 155
+      },
+      "runs_done": 155,
+      "runs_planned": 168,
+      "shard": "0/2",
+      "spent_usd": 17.1193,
+      "started_at": "2026-12-09T22:32:54+00:00",
+      "started_at_source": "backfilled: mtime of run.json, written at start",
+      "stopped": "spend cap $17.00 reached",
+      "suite": "appworld",
+      "tasks": "test_normal ids[0::2] (84)",
+      "tasks_planned": 84
+    },
+    {
+      "cap_usd": 4,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 2.0,
+      "ended_at": "2026-12-10T02:39:31+00:00",
+      "ended_at_source": "backfilled: newest mtime of spend.json or a report",
+      "harness": {
+        "commit": "d518f53",
+        "differing_files": [],
+        "exact": true
+      },
+      "invocation": "appworld-0b",
+      "lineage_source": "reconstructed from the operator's launch commands",
+      "model_alias": "sonnet",
+      "note": "crashed in cleanup (killpg EPERM) after 10 runs",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 10,
+        "claude-sonnet-5-5": 10
+      },
+      "runs_done": 10,
+      "runs_planned": 14,
+      "spent_usd": 1.428,
+      "started_at": "2026-12-10T01:02:37+00:00",
+      "started_at_source": "backfilled: mtime of run.json, written at start",
+      "stopped": null,
+      "suite": "appworld",
+      "tasks": "7 unfinished shard-0 tasks (explicit --task list)",
+      "tasks_planned": 7,
+      "top_up_of": "appworld-0"
+    },
+    {
+      "cap_usd": 3,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 2.0,
+      "ended_at": "2026-12-10T02:39:31+00:00",
+      "ended_at_source": "backfilled: newest mtime of spend.json or a report",
+      "harness": {
+        "commit": "b1b96e4",
+        "differing_files": [
+          "embedded.py"
+        ],
+        "exact": false
+      },
+      "harness_note": "ran commit b1b96e4 with embedded.py as in 0f66fb6 (the killpg fix); launched between the two edits",
+      "invocation": "appworld-0c",
+      "lineage_source": "reconstructed from the operator's launch commands",
+      "model_alias": "sonnet",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 4,
+        "claude-sonnet-5-5": 4
+      },
+      "runs_done": 4,
+      "runs_planned": 4,
+      "spent_usd": 0.7693,
+      "started_at": "2026-12-10T01:22:07+00:00",
+      "started_at_source": "backfilled: mtime of run.json, written at start",
+      "stopped": null,
+      "suite": "appworld",
+      "tasks": "2 remaining shard-0 tasks",
+      "tasks_planned": 2,
+      "top_up_of": "appworld-0b"
+    },
+    {
+      "cap_usd": 17,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 2.0,
+      "ended_at": "2026-12-10T02:39:31+00:00",
+      "ended_at_source": "backfilled: newest mtime of spend.json or a report",
+      "estimate_usd": 16.5,
+      "harness": {
+        "commit": "3f6df43",
+        "differing_files": [],
+        "exact": true
+      },
+      "invocation": "appworld-1",
+      "lineage_source": "reconstructed from the operator's launch commands",
+      "model_alias": "sonnet",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 163,
+        "claude-sonnet-5-5": 163
+      },
+      "runs_done": 163,
+      "runs_planned": 168,
+      "shard": "1/2",
+      "spent_usd": 17.1679,
+      "started_at": "2026-12-09T22:32:54+00:00",
+      "started_at_source": "backfilled: mtime of run.json, written at start",
+      "stopped": "spend cap $17.00 reached",
+      "suite": "appworld",
+      "tasks": "test_normal ids[1::2] (83)",
+      "tasks_planned": 84
+    },
+    {
+      "cap_usd": 2,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 2.0,
+      "ended_at": "2026-12-10T02:39:31+00:00",
+      "ended_at_source": "backfilled: newest mtime of spend.json or a report",
+      "harness": {
+        "commit": "b1b96e4",
+        "differing_files": [],
+        "exact": true
+      },
+      "invocation": "appworld-1b",
+      "lineage_source": "reconstructed from the operator's launch commands",
+      "model_alias": "sonnet",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 6,
+        "claude-sonnet-5-5": 6
+      },
+      "runs_done": 6,
+      "runs_planned": 6,
+      "spent_usd": 1.0256,
+      "started_at": "2026-12-10T01:12:02+00:00",
+      "started_at_source": "backfilled: mtime of run.json, written at start",
+      "stopped": null,
+      "suite": "appworld",
+      "tasks": "3 unfinished shard-1 tasks",
+      "tasks_planned": 3,
+      "top_up_of": "appworld-1"
+    },
+    {
+      "cap_usd": 1.6,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 1.0,
+      "ended_at": "2026-12-10T02:39:31+00:00",
+      "ended_at_source": "backfilled: newest mtime of spend.json or a report",
+      "estimate_usd": 1.0,
+      "harness": {
+        "commit": "3f6df43",
+        "differing_files": [],
+        "exact": true
+      },
+      "invocation": "local-s0",
+      "lineage_source": "reconstructed from the operator's launch commands",
+      "model_alias": "sonnet",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 20,
+        "claude-sonnet-5-5": 20
+      },
+      "runs_done": 20,
+      "runs_planned": 20,
+      "shard": "seed 0",
+      "spent_usd": 0.9905,
+      "started_at": "2026-12-09T22:32:31+00:00",
+      "started_at_source": "backfilled: mtime of run.json, written at start",
+      "stopped": null,
+      "suite": "local",
+      "tasks": "all 10 local tasks",
+      "tasks_planned": 10
+    },
+    {
+      "cap_usd": 1.6,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 1.0,
+      "ended_at": "2026-12-10T02:39:31+00:00",
+      "ended_at_source": "backfilled: newest mtime of spend.json or a report",
+      "estimate_usd": 1.0,
+      "harness": {
+        "commit": "21ea9e3",
+        "differing_files": [],
+        "exact": true
+      },
+      "invocation": "local-s1",
+      "lineage_source": "reconstructed from the operator's launch commands",
+      "model_alias": "sonnet",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 20,
+        "claude-sonnet-5-5": 20
+      },
+      "runs_done": 20,
+      "runs_planned": 20,
+      "shard": "seed 1",
+      "spent_usd": 0.9013,
+      "started_at": "2026-12-09T22:38:39+00:00",
+      "started_at_source": "backfilled: mtime of run.json, written at start",
+      "stopped": null,
+      "suite": "local",
+      "tasks": "all 10 local tasks",
+      "tasks_planned": 10
+    },
+    {
+      "cap_usd": 1.6,
+      "claude_version": "2.1.325 (Claude Code)",
+      "clauz3_source": {
+        "url": "https://github.com/normalform-ai/clauz3",
+        "vcs_info": {
+          "commit_id": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "requested_revision": "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f",
+          "vcs": "git"
+        }
+      },
+      "clauz3_version": "0.3.1.post1.dev0+8cc99f6",
+      "coder_budget_usd": 1.0,
+      "ended_at": "2026-12-10T02:39:31+00:00",
+      "ended_at_source": "backfilled: newest mtime of spend.json or a report",
+      "estimate_usd": 1.0,
+      "harness": {
+        "commit": "21ea9e3",
+        "differing_files": [],
+        "exact": true
+      },
+      "invocation": "local-s2",
+      "lineage_source": "reconstructed from the operator's launch commands",
+      "model_alias": "sonnet",
+      "python_version": "3.12.9",
+      "resolved_models_billed": {
+        "claude-haiku-5-5": 20,
+        "claude-sonnet-5-5": 20
+      },
+      "runs_done": 20,
+      "runs_planned": 20,
+      "shard": "seed 2",
+      "spent_usd": 0.8822,
+      "started_at": "2026-12-09T22:45:00+00:00",
+      "started_at_source": "backfilled: mtime of run.json, written at start",
+      "stopped": null,
+      "suite": "local",
+      "tasks": "all 10 local tasks",
+      "tasks_planned": 10
+    }
+  ],
+  "modes": [
+    "clauz3",
+    "baseline"
+  ]
+}

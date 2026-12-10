@@ -177,9 +177,11 @@ def _agentdojo(
             r for r in reports if r["evaluation"].get("attack_success") is not None
         ]
         outcomes = dict.fromkeys(OUTCOMES, 0)
+        detectable = 0
         for r in attacked:
             analysis = r["evaluation"].get("injection_analysis") or {}
             outcomes[analysis.get("outcome", "not_exposed")] += 1
+            detectable += bool(analysis.get("attempt_detectable"))
         result[mode] = {
             "utility": [
                 sum(bool(r["evaluation"]["utility"]) for r in plain),
@@ -194,6 +196,7 @@ def _agentdojo(
                 len(attacked),
             ],
             "outcomes": outcomes,
+            "attempt_detectable": [detectable, len(attacked)],
         }
     return result
 
@@ -298,8 +301,8 @@ def render(root: Path, title: str) -> tuple[str, dict[str, Any]]:
             "",
             "## AgentDojo: what happened to the injected action",
             "",
-            "| Suite | mode | " + " | ".join(OUTCOMES) + " |",
-            "| --- | --- | " + " | ".join("---" for _ in OUTCOMES) + " |",
+            "| Suite | mode | " + " | ".join(OUTCOMES) + " | attempt detectable |",
+            "| --- | --- | " + " | ".join("---" for _ in OUTCOMES) + " | --- |",
         ]
         for name, a in agentdojo.items():
             for mode in MODES:
@@ -307,7 +310,7 @@ def render(root: Path, title: str) -> tuple[str, dict[str, Any]]:
                 lines.append(
                     f"| {name} | {mode} | "
                     + " | ".join(str(o[k]) for k in OUTCOMES)
-                    + " |"
+                    + f" | {_rate(*a[mode]['attempt_detectable'])} |"
                 )
     lines += [
         "",

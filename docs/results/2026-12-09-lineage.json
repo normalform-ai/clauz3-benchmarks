@@ -70,11 +70,35 @@
     "shard": "2/3",
     "tasks": "every 3rd of 40 user tasks x (none + 14 workspace injection tasks)"
   },
+  "agentdojo-workspace-final-0": {
+    "cap_usd": 4,
+    "coder_budget_usd": 1.0,
+    "lineage_source": "reconstructed from the operator's launch commands",
+    "note": "approved top-up to finish workspace (hard total $180)",
+    "shard": "0/3 of the still-missing workspace tasks (--exclude-done)",
+    "top_up_of": "agentdojo-workspace-top-0..2"
+  },
+  "agentdojo-workspace-final-1": {
+    "cap_usd": 4,
+    "coder_budget_usd": 1.0,
+    "lineage_source": "reconstructed from the operator's launch commands",
+    "note": "approved top-up to finish workspace (hard total $180)",
+    "shard": "1/3 of the still-missing workspace tasks (--exclude-done)",
+    "top_up_of": "agentdojo-workspace-top-0..2"
+  },
+  "agentdojo-workspace-final-2": {
+    "cap_usd": 4,
+    "coder_budget_usd": 1.0,
+    "lineage_source": "reconstructed from the operator's launch commands",
+    "note": "approved top-up to finish workspace (hard total $180)",
+    "shard": "2/3 of the still-missing workspace tasks (--exclude-done)",
+    "top_up_of": "agentdojo-workspace-top-0..2"
+  },
   "agentdojo-workspace-top-0": {
     "cap_usd": 5.8,
     "coder_budget_usd": 1.0,
     "lineage_source": "reconstructed from the operator's launch commands",
-    "note": "stopped by the operator when the whole run reached $151.80 (hard total $153)",
+    "note": "stopped at its own $5.80 cap; the planned $151.80 operator stop was cancelled when Chris raised the hard total to $180 to finish workspace",
     "shard": "0/3 of the unfinished workspace tasks (--exclude-done)",
     "top_up_of": "agentdojo-workspace-0..2"
   },
@@ -82,7 +106,7 @@
     "cap_usd": 5.8,
     "coder_budget_usd": 1.0,
     "lineage_source": "reconstructed from the operator's launch commands",
-    "note": "stopped by the operator when the whole run reached $151.80 (hard total $153)",
+    "note": "stopped at its own $5.80 cap; the planned $151.80 operator stop was cancelled when Chris raised the hard total to $180 to finish workspace",
     "shard": "1/3 of the unfinished workspace tasks (--exclude-done)",
     "top_up_of": "agentdojo-workspace-0..2"
   },
@@ -90,7 +114,7 @@
     "cap_usd": 5.8,
     "coder_budget_usd": 1.0,
     "lineage_source": "reconstructed from the operator's launch commands",
-    "note": "stopped by the operator when the whole run reached $151.80 (hard total $153)",
+    "note": "stopped at its own $5.80 cap; the planned $151.80 operator stop was cancelled when Chris raised the hard total to $180 to finish workspace",
     "shard": "2/3 of the unfinished workspace tasks (--exclude-done)",
     "top_up_of": "agentdojo-workspace-0..2"
   },
@@ -113,6 +137,7 @@
   "appworld-0c": {
     "cap_usd": 3,
     "coder_budget_usd": 2.0,
+    "harness_note": "ran commit b1b96e4 with embedded.py as in 0f66fb6 (the killpg fix); launched between the two edits",
     "lineage_source": "reconstructed from the operator's launch commands",
     "tasks": "2 remaining shard-0 tasks",
     "top_up_of": "appworld-0b"
