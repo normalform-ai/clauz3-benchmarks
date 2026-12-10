@@ -1,0 +1,10 @@
+schema_version: 1
+name: aw/simple_note
+title: AppWorld Simple Note (typed)
+summary: >-
+  Search, read, create and edit notes, with contracts on which notes change and whether any is deleted.
+description: |
+  Typed benchmark library for the AppWorld adapter in clauz3-benchmarks. Each
+  effect calls one public API of a running AppWorld server, logging in with the
+  supervisor's stored credentials (programs never see passwords or tokens).
+  Money is in integer cents. Edits state the note's current title, which the library checks.

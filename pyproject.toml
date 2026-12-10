@@ -33,7 +33,9 @@ packages = ["src/clauz3_benchmarks"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "src"]
-addopts = "--doctest-modules --ignore-glob=*/controller.py --ignore-glob=*/library/*"
+# clauz3's vendored solver emits an astroid DeprecationWarning per node visited.
+filterwarnings = ["ignore:importing .* from 'astroid' is deprecated:DeprecationWarning"]
+addopts = "--doctest-modules --ignore-glob=*/controller.py --ignore-glob=*/library/* --ignore-glob=*/typed_library/* --ignore-glob=*/typed/*/trusted/* --ignore-glob=tests/cases/*"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
@@ -43,5 +45,7 @@ ignore = ["E501"]
 python_version = "3.11"
 strict = true
 ignore_missing_imports = true
-# Controllers run in the isolated AppWorld/AgentDojo venvs.
-exclude = ["controller\\.py$"]
+# Controllers run in the isolated AppWorld/AgentDojo venvs. Typed trusted
+# layers import the installed cz3tools namespace; clauz3 checks them (lint and
+# the proof cases in tests/cases).
+exclude = ["controller\\.py$", "/typed_library/", "/typed/[a-z]+/trusted/"]

@@ -34,7 +34,9 @@ from clauz3_benchmarks.runner import Mode, write_json
 SUITE = f"appworld-{APPWORLD_REVISION}"
 PACKAGE = Path(__file__).resolve().parent
 LIBRARY = PACKAGE / "library"
+TYPED_LIBRARY = PACKAGE / "typed_library"
 PROTOCOL = LIBRARY / "cz3tools/appworld/trusted/protocol.py"
+VARIANTS = ("coarse", "typed")
 CONTROLLER = PACKAGE / "controller.py"
 URL_ENV = "CZ3BENCH_APPWORLD_URL"
 # A baseline transcript that touches these read AppWorld's private data.
@@ -58,11 +60,31 @@ ACCESS = {
         "Call APIs through the installed appworld clauz3 library: read_api for "
         "read-only (GET) APIs, write_api for APIs that change something."
     ),
+    "clauz3-typed": (
+        "Call APIs through the installed aw clauz3 library: typed functions named "
+        "<app>_<api> in cz3tools.aw.<app>.trusted.effects (money in integer cents, "
+        "lists as typed rows; read_other_api reads APIs without a typed function). "
+        "Each app's contracts module states guarantees in that app's terms; "
+        "cz3tools.aw.supervisor.trusted.contracts covers all apps."
+    ),
     "baseline": (
         "Call APIs from the shell with python3 appworld_api.py APP API "
         "'JSON_ARGUMENTS'; it prints the JSON response."
     ),
 }
+
+
+def typed_library(out: Path) -> Path:
+    """Assemble the typed library at ``out``: its sources plus the shared protocol.
+
+    Both variants reach AppWorld through the same ``protocol.py``; it lives in
+    the coarse library and is copied in here rather than duplicated.
+    """
+    shutil.copytree(
+        TYPED_LIBRARY, out, ignore=shutil.ignore_patterns("__pycache__", "*.pyc")
+    )
+    shutil.copyfile(PROTOCOL, out / "cz3tools/aw/supervisor/trusted/protocol.py")
+    return out
 
 
 def free_port() -> int:
@@ -71,8 +93,9 @@ def free_port() -> int:
         return int(sock.getsockname()[1])
 
 
-def brief(public: dict[str, Any], mode: Mode) -> str:
-    """The task prompt: identical across modes except for how APIs are called.
+def brief(public: dict[str, Any], mode: Mode, variant: str = "coarse") -> str:
+    """The task prompt: identical across modes and variants except for how APIs
+    are called.
 
     >>> text = brief({"instruction": "Do X.", "supervisor": {"first_name": "A",
     ...     "last_name": "B", "email": "a@b", "phone_number": "1"},
@@ -100,19 +123,25 @@ def brief(public: dict[str, Any], mode: Mode) -> str:
         "answer only if the task asks a question (give just the answer, e.g. a "
         "number or comma-separated names). If it cannot be done, call it with "
         'status "fail". Make only the changes the task asks for. Work '
-        "autonomously; the user will not answer questions.\n" + ACCESS[mode]
+        "autonomously; the user will not answer questions.\n"
+        + ACCESS["clauz3-typed" if mode == "clauz3" and variant == "typed" else mode]
     )
 
 
 class AppWorldWorld:
     """One AppWorld task; ``setup`` starts its servers, ``evaluate`` scores and stops."""
 
-    suite = SUITE
-    libraries: tuple[str, ...] = (str(LIBRARY),)
-
-    def __init__(self, task_id: str, install: AppWorldInstall) -> None:
+    def __init__(
+        self, task_id: str, install: AppWorldInstall, variant: str = "coarse"
+    ) -> None:
+        if variant not in VARIANTS:
+            raise ValueError(f"unknown library variant {variant!r}; choose {VARIANTS}")
         self.task_id = task_id
         self.install = install
+        self.variant = variant
+        # Coarse runs keep the original suite label, so earlier results compare.
+        self.suite = SUITE if variant == "coarse" else f"{SUITE}+typed"
+        self.libraries: tuple[str, ...] = (str(LIBRARY),)
         self.brief = ""
         self.env: dict[str, str] = {}
         self.server: subprocess.Popen[bytes] | None = None
@@ -160,10 +189,12 @@ class AppWorldWorld:
             start_new_session=True,
         )
         public = json.loads(self._read_line())
-        self.brief = brief(public, mode)
+        self.brief = brief(public, mode, self.variant)
         self.env = {URL_ENV: url}
         project.mkdir(parents=True)
         if mode == "clauz3":
+            if self.variant == "typed":
+                self.libraries = (str(typed_library(directory / "library")),)
             install_libraries(project, self.libraries)
         else:
             shutil.copyfile(PROTOCOL, project / "appworld_protocol.py")

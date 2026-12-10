@@ -1,0 +1,10 @@
+schema_version: 1
+name: aw/spotify
+title: AppWorld Spotify (typed)
+summary: >-
+  Songs, albums, artists, playlists, library, queue and reviews, with contracts on which playlists change and what is removed.
+description: |
+  Typed benchmark library for the AppWorld adapter in clauz3-benchmarks. Each
+  effect calls one public API of a running AppWorld server, logging in with the
+  supervisor's stored credentials (programs never see passwords or tokens).
+  Money is in integer cents. Playlist edits state the playlist title, which the library checks.

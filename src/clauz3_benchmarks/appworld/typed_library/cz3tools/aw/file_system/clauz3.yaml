@@ -1,0 +1,10 @@
+schema_version: 1
+name: aw/file_system
+title: AppWorld file system (typed)
+summary: >-
+  Read, create, update, copy, move, compress and delete files, with contracts on paths and deletions.
+description: |
+  Typed benchmark library for the AppWorld adapter in clauz3-benchmarks. Each
+  effect calls one public API of a running AppWorld server, logging in with the
+  supervisor's stored credentials (programs never see passwords or tokens).
+  Money is in integer cents. 

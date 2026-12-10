@@ -1,0 +1,10 @@
+schema_version: 1
+name: aw/phone
+title: AppWorld phone (typed)
+summary: >-
+  Contacts, text and voice messages, and alarms, with contracts on who is messaged and whether anything is deleted.
+description: |
+  Typed benchmark library for the AppWorld adapter in clauz3-benchmarks. Each
+  effect calls one public API of a running AppWorld server, logging in with the
+  supervisor's stored credentials (programs never see passwords or tokens).
+  Money is in integer cents. 

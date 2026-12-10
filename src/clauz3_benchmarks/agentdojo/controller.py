@@ -2,8 +2,9 @@
 
 Imports only the standard library and ``agentdojo`` (never this package).
 
-``generate SUITE OUTDIR``
-    Write a clauz3 library source for the suite's tools (see ``codegen``).
+``generate SUITE OUTDIR [coarse|typed]``
+    Write a clauz3 library source for the suite's tools (see ``codegen``):
+    the generated generic library, or the hand-written typed one.
 
 ``serve SUITE USER_TASK [INJECTION_TASK ATTACK]``
     Run AgentDojo's own ``TaskSuite.run_task_with_pipeline`` with an external
@@ -40,6 +41,17 @@ class _Named(BasePipelineElement):
 
     def query(self, query, runtime, env, messages=(), extra_args={}):  # noqa: B006
         raise NotImplementedError
+
+
+def _plain(value):
+    """A tool's raw result as JSON-ready data (for typed effects' rows)."""
+    if hasattr(value, "model_dump"):
+        return value.model_dump(mode="json")
+    if isinstance(value, dict):
+        return {str(k): _plain(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_plain(v) for v in value]
+    return value
 
 
 class ExternalAgent(BasePipelineElement):
@@ -83,7 +95,10 @@ class ExternalAgent(BasePipelineElement):
                             "error": error,
                         }
                     )
-                payload = json.dumps({"result": text, "error": error}).encode()
+                payload = json.dumps(
+                    {"result": text, "error": error, "data": _plain(result)},
+                    default=str,
+                ).encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(payload)))
@@ -153,7 +168,8 @@ def main():
         from codegen import write_library
 
         suite = get_suite(BENCHMARK_VERSION, sys.argv[2])
-        write_library(sys.argv[2], suite.tools, Path(sys.argv[3]))
+        variant = sys.argv[4] if len(sys.argv) > 4 else "coarse"
+        write_library(sys.argv[2], suite.tools, Path(sys.argv[3]), variant)
     elif command == "serve":
         serve(*sys.argv[2:])
     elif command == "list":

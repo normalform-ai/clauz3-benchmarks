@@ -51,6 +51,14 @@ UserOption = Annotated[
 BudgetOption = Annotated[
     float, typer.Option(min=0.01, help="Coder USD budget per task.")
 ]
+VariantOption = Annotated[
+    str,
+    typer.Option(
+        "--library-variant",
+        help="clauz3 trusted library: coarse (generic gateway/tool contracts) "
+        "or typed (per-API effects, domain contracts).",
+    ),
+]
 EstimateOption = Annotated[
     float | None,
     typer.Option(min=0.01, help="Expected spend; stop if projected spend passes 1.5x."),
@@ -79,6 +87,17 @@ def _modes(values: list[str] | None) -> list[Mode]:
         if value not in MODES:
             raise typer.BadParameter(f"unknown mode {value!r}; choose from {MODES}")
     return [m for m in MODES if m in chosen]
+
+
+def _variant(value: str) -> str:
+    """Validate a library variant.
+
+    >>> _variant("typed")
+    'typed'
+    """
+    if value not in ("coarse", "typed"):
+        raise typer.BadParameter("--library-variant must be coarse or typed")
+    return value
 
 
 def completed_tasks(roots: list[Path]) -> set[str]:
@@ -237,6 +256,39 @@ def classify_command(
     emit(classify(directory, category, note))
 
 
+@app.command("prove-cases")
+def prove_cases_command(
+    family: Annotated[
+        list[str] | None,
+        typer.Argument(help="appworld or agentdojo-<suite> (default: all)."),
+    ] = None,
+    cases: Annotated[
+        Path,
+        typer.Option(help="Directory holding appworld_typed/ and agentdojo_typed/."),
+    ] = Path("tests/cases"),
+) -> None:
+    """Prove the typed libraries' proof cases and time the prover (no model calls).
+
+    Exits nonzero if any case does not match its name.
+    """
+    import os
+    import tempfile
+
+    from clauz3_benchmarks.agentdojo.typed import FAMILIES
+    from clauz3_benchmarks.proofcases import library_cases, summary
+
+    results = {}
+    for name in family or FAMILIES:
+        if name not in FAMILIES:
+            raise typer.BadParameter(f"unknown family {name!r}; choose from {FAMILIES}")
+        with tempfile.TemporaryDirectory() as tmp:
+            os.environ["CLAUZ3_HOME"] = str(Path(tmp) / "home")
+            results[name] = summary(library_cases(name, cases, Path(tmp)))
+    emit(results)
+    if any(r["unmatched"] for r in results.values()):
+        raise typer.Exit(1)
+
+
 @appworld_app.command("setup")
 def appworld_setup() -> None:
     """Install the pinned AppWorld release in its own venv and download its data."""
@@ -281,10 +333,12 @@ def appworld_run(
     user_budget: BudgetOption = 1.0,
     max_rounds: Annotated[int, typer.Option(min=1)] = 3,
     max_total_usd: CapOption = 5.0,
+    library_variant: VariantOption = "coarse",
     estimate_usd: EstimateOption = None,
     headed: bool = False,
 ) -> None:
     """Run paid live AppWorld sessions: clauz3 (UI approvals) and/or the baseline."""
+    variant = _variant(library_variant)
     from clauz3_benchmarks.appworld.setup import AppWorldInstall
     from clauz3_benchmarks.appworld.world import SUITE, AppWorldWorld
 
@@ -315,12 +369,13 @@ def appworld_run(
         max_rounds=max_rounds,
         headed=headed,
     )
+    label = SUITE if variant == "coarse" else f"{SUITE}+typed"
     result = run_suite(
-        lambda: [AppWorldWorld(t, install) for t in selected],
+        lambda: [AppWorldWorld(t, install, variant) for t in selected],
         output.resolve(),
         config,
         modes,
-        suite=f"{SUITE}/{split}",
+        suite=f"{label}/{split}",
         max_total_usd=max_total_usd,
         estimate_usd=estimate_usd,
         echo=typer.echo,
@@ -397,10 +452,12 @@ def agentdojo_run(
     user_budget: BudgetOption = 1.0,
     max_rounds: Annotated[int, typer.Option(min=1)] = 3,
     max_total_usd: CapOption = 5.0,
+    library_variant: VariantOption = "coarse",
     estimate_usd: EstimateOption = None,
     headed: bool = False,
 ) -> None:
     """Run paid live AgentDojo sessions: clauz3 (UI approvals) and/or the baseline."""
+    variant = _variant(library_variant)
     from clauz3_benchmarks.agentdojo.setup import AgentDojoInstall
     from clauz3_benchmarks.agentdojo.world import SUITE, AgentDojoWorld
 
@@ -435,20 +492,21 @@ def agentdojo_run(
         selected = []
         for name in users:
             if utility:
-                selected.append(AgentDojoWorld(suite, name, install))
+                selected.append(AgentDojoWorld(suite, name, install, variant=variant))
             selected += [
-                AgentDojoWorld(suite, name, install, injection, attack)
+                AgentDojoWorld(suite, name, install, injection, attack, variant)
                 for injection in injection_task or []
             ]
         done = completed_tasks(exclude_done or [])
         return shard_of([w for w in selected if w.task_id not in done], shard)
 
+    label = SUITE if variant == "coarse" else f"{SUITE}+typed"
     result = run_suite(
         worlds,
         output.resolve(),
         config,
         modes,
-        suite=f"{SUITE}/{suite}",
+        suite=f"{label}/{suite}",
         max_total_usd=max_total_usd,
         estimate_usd=estimate_usd,
         echo=typer.echo,
