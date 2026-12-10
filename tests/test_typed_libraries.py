@@ -143,7 +143,8 @@ def test_cli_prove_cases_reports_prover_time() -> None:
 
 @pytest.mark.parametrize("suite", ["appworld", "agentdojo"])
 def test_cli_rejects_an_unknown_library_variant_first(suite: str) -> None:
-    result = CliRunner().invoke(
+    runner = CliRunner(env={"NO_COLOR": "1", "TERM": "dumb", "COLUMNS": "200"})
+    result = runner.invoke(
         app, [suite, "run", "-o", "/nonexistent/x", "--library-variant", "fine"]
     )
     assert result.exit_code != 0
