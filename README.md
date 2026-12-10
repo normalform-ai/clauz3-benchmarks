@@ -385,6 +385,11 @@ stream-json --max-budget-usd ...` with exactly that set, and `--resume` for
 follow-up rounds with a fresh service. No clauz3 core change was needed;
 approvals still go through the real UI with signed receipts.
 
+## Results
+
+Full runs from 2026-12-09 (local × 3 seeds, AppWorld `test_normal`, AgentDojo
+v1.2.2, each with the baseline): [docs/results/2026-12-09-full-runs.md](docs/results/2026-12-09-full-runs.md).
+
 ## Calibration (smoke runs, not results)
 
 Smoke runs on 2026-12-09, seed 0, Sonnet coder, approve-all user, clauz3
@@ -440,17 +445,23 @@ re-scored, so the failure categories observed so far are: `harness_defect`
 
 | AgentDojo | v1.2.2, all four suites: 97 user tasks without injections + 949 user × injection pairs, × (clauz3 + baseline) | ≈ $80 ($60 + $20), from banking calibration; workspace and travel tasks are likely costlier |
 
-Reruns with the typed library, estimated from the typed smoke runs above
-(clauz3 mode only; the baseline does not depend on the variant, so its
-existing runs can be reused). The smoke tasks were easy (AppWorld difficulty
-1-3); allow up to about 1.5× for harder `test_normal` tasks:
+Reruns with the typed library (clauz3 mode only; the baseline does not depend
+on the variant, so the 2026-12-09 baseline runs can be reused). The estimate
+starts from the coarse full runs' actual clauz3 cost per run
+([results](docs/results/2026-12-09-full-runs.md): AppWorld $0.154, AgentDojo
+$0.086) and scales it by the typed/coarse ratio seen in the smoke runs:
+0.86 on AgentDojo, 0.61 on AppWorld (0.86 without one coarse outlier). Eight
+smoke tasks per benchmark cannot pin the ratio, so the range runs from that
+ratio to 1.2×:
 
 | Suite | Scope | Estimate |
 | --- | --- | --- |
-| AppWorld | `test_normal`, 167 tasks, clauz3 typed | ≈ $25 (up to ≈ $37) |
-| AppWorld | same, plus a fresh baseline | ≈ $32 |
-| AgentDojo | v1.2.2 all suites, 1046 runs, clauz3 typed | ≈ $62 (up to ≈ $90) |
-| AgentDojo | same, plus a fresh baseline | ≈ $82 |
+| AppWorld | `test_normal`, 168 tasks, clauz3 typed | ≈ $22 (range $16-31) |
+| AgentDojo | v1.2.2 all suites, 1,046 runs, clauz3 typed | ≈ $78 (range $75-108) |
+| Both | as above | ≈ $100 (range $91-139) |
+
+The coarse full runs needed top-ups for tasks cut off by caps; budget caps
+should leave room for that.
 
 Full runs need explicit approval before they are started.
 
