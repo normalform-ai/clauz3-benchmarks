@@ -55,12 +55,21 @@ def pool(root: Path) -> dict[str, Any]:
         entry["done"] += int(spend.get("runs", 0))
         if spend.get("stopped"):
             entry["stopped"].append(f"{run.name}: {spend['stopped']}")
+        # Only clauz3/baseline pairs completed in the same invocation count; a
+        # run cut off by a spend stop leaves at most one unpaired report.
+        reports = {
+            mode: {r["task"]: r for r in load_reports(run / mode)}
+            if (run / mode).is_dir()
+            else {}
+            for mode in MODES
+        }
+        paired = set(reports["clauz3"]) & set(reports["baseline"])
+        entry.setdefault("unpaired", 0)
+        entry["unpaired"] += sum(len(set(v) - paired) for v in reports.values())
         for mode in MODES:
-            if (run / mode).is_dir():
-                entry[mode] += [
-                    {**r, "_key": (run.name, r["task"])}
-                    for r in load_reports(run / mode)
-                ]
+            entry[mode] += [
+                {**reports[mode][t], "_key": (run.name, t)} for t in sorted(paired)
+            ]
     return suites
 
 
@@ -188,6 +197,7 @@ def render(root: Path, title: str) -> tuple[str, dict[str, Any]]:
             "runs_done": entry["done"],
             "runs_planned": entry["planned"],
             "stopped": entry["stopped"],
+            "unpaired_runs_excluded": entry.get("unpaired", 0),
             "invocations": entry["runs"],
             **suite_stats(entry),
         }

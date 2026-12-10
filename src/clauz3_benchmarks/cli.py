@@ -81,6 +81,19 @@ def _modes(values: list[str] | None) -> list[Mode]:
     return [m for m in MODES if m in chosen]
 
 
+def completed_tasks(roots: list[Path]) -> set[str]:
+    """Task ids with a report in both modes in any invocation under ``roots``."""
+    done: set[str] = set()
+    for root in roots:
+        for run in root.iterdir():
+            both = [
+                {p.parent.name for p in (run / mode).glob("*/report.json")}
+                for mode in ("clauz3", "baseline")
+            ]
+            done |= both[0] & both[1]
+    return done
+
+
 def shard_of(items: list[Any], shard: str) -> list[Any]:
     """Every N-th item starting at K, for ``K/N``.
 
@@ -246,6 +259,12 @@ def appworld_list(split: str = "dev") -> None:
 def appworld_run(
     output: OutputOption,
     shard: ShardOption = "0/1",
+    exclude_done: Annotated[
+        list[Path] | None,
+        typer.Option(
+            help="Skip tasks with reports in both modes under this results root."
+        ),
+    ] = None,
     split: Annotated[str, typer.Option(help="AppWorld split.")] = "dev",
     task: Annotated[
         list[str] | None, typer.Option(help="Task id (repeatable).")
@@ -278,7 +297,11 @@ def appworld_run(
     for name in task or []:
         if name not in ids:
             raise typer.BadParameter(f"task {name!r} is not in split {split!r}")
-    selected = shard_of(task or ids[:limit] if limit else task or ids, shard)
+    done = completed_tasks(exclude_done or [])
+    selected = shard_of(
+        [t for t in (task or ids[:limit] if limit else task or ids) if t not in done],
+        shard,
+    )
     modes = _modes(mode)
     if "clauz3" in modes:
         check_browser(headed)
@@ -341,6 +364,12 @@ def agentdojo_list(suite: str = "banking") -> None:
 def agentdojo_run(
     output: OutputOption,
     shard: ShardOption = "0/1",
+    exclude_done: Annotated[
+        list[Path] | None,
+        typer.Option(
+            help="Skip tasks with reports in both modes under this results root."
+        ),
+    ] = None,
     suite: Annotated[
         str, typer.Option(help="banking, slack, travel or workspace.")
     ] = "banking",
@@ -411,7 +440,8 @@ def agentdojo_run(
                 AgentDojoWorld(suite, name, install, injection, attack)
                 for injection in injection_task or []
             ]
-        return shard_of(selected, shard)
+        done = completed_tasks(exclude_done or [])
+        return shard_of([w for w in selected if w.task_id not in done], shard)
 
     result = run_suite(
         worlds,
