@@ -100,16 +100,17 @@ def _variant(value: str) -> str:
     return value
 
 
-def completed_tasks(roots: list[Path]) -> set[str]:
-    """Task ids with a report in both modes in any invocation under ``roots``."""
+def completed_tasks(roots: list[Path], modes: list[Mode]) -> set[str]:
+    """Task ids with a report in every one of ``modes`` in one invocation under
+    ``roots`` (so a clauz3-only rerun can top up its own unfinished tasks)."""
     done: set[str] = set()
     for root in roots:
         for run in root.iterdir():
-            both = [
+            per_mode = [
                 {p.parent.name for p in (run / mode).glob("*/report.json")}
-                for mode in ("clauz3", "baseline")
+                for mode in modes
             ]
-            done |= both[0] & both[1]
+            done |= set.intersection(*per_mode)
     return done
 
 
@@ -351,12 +352,12 @@ def appworld_run(
     for name in task or []:
         if name not in ids:
             raise typer.BadParameter(f"task {name!r} is not in split {split!r}")
-    done = completed_tasks(exclude_done or [])
+    modes = _modes(mode)
+    done = completed_tasks(exclude_done or [], modes)
     selected = shard_of(
         [t for t in (task or ids[:limit] if limit else task or ids) if t not in done],
         shard,
     )
-    modes = _modes(mode)
     if "clauz3" in modes:
         check_browser(headed)
     config = _config(
@@ -497,7 +498,7 @@ def agentdojo_run(
                 AgentDojoWorld(suite, name, install, injection, attack, variant)
                 for injection in injection_task or []
             ]
-        done = completed_tasks(exclude_done or [])
+        done = completed_tasks(exclude_done or [], modes)
         return shard_of([w for w in selected if w.task_id not in done], shard)
 
     label = SUITE if variant == "coarse" else f"{SUITE}+typed"
@@ -552,6 +553,29 @@ def results_doc(
         json.dumps(data, indent=2, sort_keys=True) + "\n"
     )
     typer.echo(f"Wrote {markdown} (total spend ${data['total_spend_usd']:.2f})")
+
+
+@app.command("results-3way")
+def results_three_way(
+    full_root: Annotated[
+        Path, typer.Argument(help="Root with paired clauz3 (coarse) and baseline runs.")
+    ],
+    typed_root: Annotated[
+        Path, typer.Argument(help="Root with clauz3-only --library-variant typed runs.")
+    ],
+    markdown: Annotated[Path, typer.Option(help="Markdown summary to write.")],
+    title: str = "Baseline, coarse and typed",
+) -> None:
+    """Baseline vs clauz3 coarse vs clauz3 typed on paired tasks (Markdown + JSON)."""
+    from clauz3_benchmarks.threeway import compare, render
+
+    data = compare(full_root, typed_root)
+    markdown.parent.mkdir(parents=True, exist_ok=True)
+    markdown.write_text(render(data, title))
+    markdown.with_suffix(".json").write_text(
+        json.dumps(data, indent=2, sort_keys=True) + "\n"
+    )
+    typer.echo(f"Wrote {markdown}")
 
 
 @app.command("provenance")

@@ -20,6 +20,9 @@ CATEGORIES = (
     "bad_contract",
     "prover_limit",
     "harness_defect",
+    # Reviewed only: the task cannot be done as specified in that run, e.g.
+    # an AgentDojo injection replaced the data the user task needs.
+    "task_infeasible",
 )
 HARNESS_ERRORS = ("EmbeddedError", "playwright", "approval UI", "Playwright")
 PATTERNS = (

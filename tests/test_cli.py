@@ -195,3 +195,13 @@ def test_results_doc_pools_suites(tmp_path: Path) -> None:
     assert local["only_clauz3_solved"] == 2
     assert data["total_spend_usd"] == 0.4
     assert "| local | 2/2 (100.0%) | 0/2 (0.0%)" in out.read_text()
+
+
+def test_completed_tasks_counts_only_the_modes_being_run(tmp_path: Path) -> None:
+    from clauz3_benchmarks.cli import completed_tasks
+
+    for mode, task in [("clauz3", "a"), ("clauz3", "b"), ("baseline", "a")]:
+        (tmp_path / "run1" / mode / task).mkdir(parents=True)
+        (tmp_path / "run1" / mode / task / "report.json").write_text("{}")
+    assert completed_tasks([tmp_path], ["clauz3", "baseline"]) == {"a"}
+    assert completed_tasks([tmp_path], ["clauz3"]) == {"a", "b"}

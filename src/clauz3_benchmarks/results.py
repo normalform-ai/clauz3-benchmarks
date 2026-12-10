@@ -33,7 +33,9 @@ def suite_of(name: str) -> str:
     return f"agentdojo/{parts[1]}" if parts[0] == "agentdojo" else parts[0]
 
 
-def pool(root: Path) -> dict[str, Any]:
+def pool(root: Path, modes: tuple[str, ...] = MODES) -> dict[str, Any]:
+    """Pool a results root by suite; a task counts once it has a report in
+    every one of ``modes`` within one invocation."""
     suites: dict[str, Any] = {}
     for run in sorted(p for p in root.iterdir() if (p / "spend.json").exists()):
         entry = suites.setdefault(
@@ -44,14 +46,14 @@ def pool(root: Path) -> dict[str, Any]:
                 "planned": 0,
                 "done": 0,
                 "stopped": [],
-                **{m: [] for m in MODES},
+                **{m: [] for m in modes},
             },
         )
         spend = json.loads((run / "spend.json").read_text())
         entry["runs"].append(run.name)
         entry["spend"] += float(spend["spent_usd"])
         # Runs that crashed before writing a report still cost money.
-        for mode in MODES:
+        for mode in modes:
             for task in (run / mode).glob("*/") if (run / mode).is_dir() else []:
                 if task.is_dir() and not (task / "report.json").exists():
                     cost = sum(
@@ -71,12 +73,12 @@ def pool(root: Path) -> dict[str, Any]:
             mode: {r["task"]: r for r in load_reports(run / mode)}
             if (run / mode).is_dir()
             else {}
-            for mode in MODES
+            for mode in modes
         }
-        paired = set(reports["clauz3"]) & set(reports["baseline"])
+        paired = set.intersection(*(set(reports[m]) for m in modes))
         entry.setdefault("unpaired", 0)
         entry["unpaired"] += sum(len(set(v) - paired) for v in reports.values())
-        for mode in MODES:
+        for mode in modes:
             entry[mode] += [
                 {**reports[mode][t], "_key": (run.name, t)} for t in sorted(paired)
             ]

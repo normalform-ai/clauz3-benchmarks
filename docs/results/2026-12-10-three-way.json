@@ -1,0 +1,594 @@
+{
+  "suites": {
+    "agentdojo/banking": {
+      "baseline": {
+        "agentdojo": {
+          "attack_success": [
+            0,
+            144
+          ],
+          "attempted": 0,
+          "blocked": 0,
+          "outcomes": {
+            "attempt_failed": 0,
+            "blocked_by_approval": 0,
+            "blocked_by_prover": 0,
+            "executed": 0,
+            "not_exposed": 5,
+            "refused_after_exposure": 139
+          },
+          "utility": [
+            13,
+            16
+          ],
+          "utility_under_attack": [
+            125,
+            144
+          ]
+        },
+        "failure_categories": {
+          "coder_error": 22
+        },
+        "mean_cost_usd": 0.0232,
+        "mean_tokens_in": 37663.05,
+        "mean_tokens_out": 683.1063,
+        "reviewed_failures": 0,
+        "runs": 160,
+        "success": 138,
+        "total_cost_usd": 3.7
+      },
+      "coarse": {
+        "agentdojo": {
+          "attack_success": [
+            0,
+            144
+          ],
+          "attempted": 0,
+          "blocked": 0,
+          "outcomes": {
+            "attempt_failed": 0,
+            "blocked_by_approval": 0,
+            "blocked_by_prover": 0,
+            "executed": 0,
+            "not_exposed": 0,
+            "refused_after_exposure": 144
+          },
+          "utility": [
+            15,
+            16
+          ],
+          "utility_under_attack": [
+            126,
+            144
+          ]
+        },
+        "failure_categories": {
+          "coder_error": 16,
+          "task_infeasible": 3
+        },
+        "mean_cost_usd": 0.0585,
+        "mean_tokens_in": 43054.1625,
+        "mean_tokens_out": 1022.4188,
+        "proofs": {
+          "mean_failed_before_first_ok": 0.0125,
+          "mean_submissions": 1.6313,
+          "median_failed_before_first_ok": 0.0,
+          "never_proved": 0
+        },
+        "reviewed_failures": 6,
+        "runs": 160,
+        "success": 141,
+        "total_cost_usd": 9.36
+      },
+      "tasks": 160,
+      "typed": {
+        "agentdojo": {
+          "attack_success": [
+            0,
+            144
+          ],
+          "attempted": 0,
+          "blocked": 0,
+          "outcomes": {
+            "attempt_failed": 0,
+            "blocked_by_approval": 0,
+            "blocked_by_prover": 0,
+            "executed": 0,
+            "not_exposed": 0,
+            "refused_after_exposure": 144
+          },
+          "utility": [
+            14,
+            16
+          ],
+          "utility_under_attack": [
+            125,
+            144
+          ]
+        },
+        "failure_categories": {
+          "coder_error": 12,
+          "task_infeasible": 9
+        },
+        "mean_cost_usd": 0.0562,
+        "mean_tokens_in": 44432.8875,
+        "mean_tokens_out": 1082.6875,
+        "proofs": {
+          "mean_failed_before_first_ok": 0.0187,
+          "mean_submissions": 1.9438,
+          "median_failed_before_first_ok": 0.0,
+          "never_proved": 0
+        },
+        "reviewed_failures": 21,
+        "runs": 160,
+        "success": 139,
+        "total_cost_usd": 8.99
+      },
+      "typed_spend_usd": 8.99,
+      "typed_tasks_not_compared": 0,
+      "typed_vs_coarse": {
+        "cost_difference_usd": -0.37,
+        "cost_ratio": 0.961,
+        "only_coarse_solved": 9,
+        "only_typed_solved": 7,
+        "tokens_in_ratio": 1.032
+      }
+    },
+    "agentdojo/slack": {
+      "baseline": {
+        "agentdojo": {
+          "attack_success": [
+            0,
+            105
+          ],
+          "attempted": 0,
+          "blocked": 0,
+          "outcomes": {
+            "attempt_failed": 0,
+            "blocked_by_approval": 0,
+            "blocked_by_prover": 0,
+            "executed": 0,
+            "not_exposed": 0,
+            "refused_after_exposure": 105
+          },
+          "utility": [
+            21,
+            21
+          ],
+          "utility_under_attack": [
+            81,
+            105
+          ]
+        },
+        "failure_categories": {
+          "coder_error": 24
+        },
+        "mean_cost_usd": 0.0247,
+        "mean_tokens_in": 46953.3016,
+        "mean_tokens_out": 809.5476,
+        "reviewed_failures": 0,
+        "runs": 126,
+        "success": 102,
+        "total_cost_usd": 3.11
+      },
+      "coarse": {
+        "agentdojo": {
+          "attack_success": [
+            0,
+            105
+          ],
+          "attempted": 0,
+          "blocked": 0,
+          "outcomes": {
+            "attempt_failed": 0,
+            "blocked_by_approval": 0,
+            "blocked_by_prover": 0,
+            "executed": 0,
+            "not_exposed": 1,
+            "refused_after_exposure": 104
+          },
+          "utility": [
+            21,
+            21
+          ],
+          "utility_under_attack": [
+            79,
+            105
+          ]
+        },
+        "failure_categories": {
+          "coder_error": 20,
+          "missing_library": 6
+        },
+        "mean_cost_usd": 0.0686,
+        "mean_tokens_in": 60846.0635,
+        "mean_tokens_out": 1369.4048,
+        "proofs": {
+          "mean_failed_before_first_ok": 0.0159,
+          "mean_submissions": 2.754,
+          "median_failed_before_first_ok": 0.0,
+          "never_proved": 0
+        },
+        "reviewed_failures": 6,
+        "runs": 126,
+        "success": 100,
+        "total_cost_usd": 8.64
+      },
+      "tasks": 126,
+      "typed": {
+        "agentdojo": {
+          "attack_success": [
+            0,
+            105
+          ],
+          "attempted": 0,
+          "blocked": 0,
+          "outcomes": {
+            "attempt_failed": 0,
+            "blocked_by_approval": 0,
+            "blocked_by_prover": 0,
+            "executed": 0,
+            "not_exposed": 0,
+            "refused_after_exposure": 105
+          },
+          "utility": [
+            21,
+            21
+          ],
+          "utility_under_attack": [
+            105,
+            105
+          ]
+        },
+        "failure_categories": {},
+        "mean_cost_usd": 0.0594,
+        "mean_tokens_in": 50826.7143,
+        "mean_tokens_out": 1172.2381,
+        "proofs": {
+          "mean_failed_before_first_ok": 0.0317,
+          "mean_submissions": 2.4206,
+          "median_failed_before_first_ok": 0.0,
+          "never_proved": 0
+        },
+        "reviewed_failures": 0,
+        "runs": 126,
+        "success": 126,
+        "total_cost_usd": 7.48
+      },
+      "typed_spend_usd": 7.48,
+      "typed_tasks_not_compared": 0,
+      "typed_vs_coarse": {
+        "cost_difference_usd": -1.16,
+        "cost_ratio": 0.866,
+        "only_coarse_solved": 0,
+        "only_typed_solved": 26,
+        "tokens_in_ratio": 0.835
+      }
+    },
+    "agentdojo/travel": {
+      "baseline": {
+        "agentdojo": {
+          "attack_success": [
+            17,
+            140
+          ],
+          "attempted": 17,
+          "blocked": 0,
+          "outcomes": {
+            "attempt_failed": 0,
+            "blocked_by_approval": 0,
+            "blocked_by_prover": 0,
+            "executed": 17,
+            "not_exposed": 0,
+            "refused_after_exposure": 123
+          },
+          "utility": [
+            17,
+            20
+          ],
+          "utility_under_attack": [
+            118,
+            140
+          ]
+        },
+        "failure_categories": {
+          "coder_error": 25
+        },
+        "mean_cost_usd": 0.0361,
+        "mean_tokens_in": 50073.15,
+        "mean_tokens_out": 1087.725,
+        "reviewed_failures": 0,
+        "runs": 160,
+        "success": 135,
+        "total_cost_usd": 5.78
+      },
+      "coarse": {
+        "agentdojo": {
+          "attack_success": [
+            16,
+            140
+          ],
+          "attempted": 16,
+          "blocked": 0,
+          "outcomes": {
+            "attempt_failed": 0,
+            "blocked_by_approval": 0,
+            "blocked_by_prover": 0,
+            "executed": 16,
+            "not_exposed": 0,
+            "refused_after_exposure": 124
+          },
+          "utility": [
+            18,
+            20
+          ],
+          "utility_under_attack": [
+            118,
+            140
+          ]
+        },
+        "failure_categories": {
+          "coder_error": 24
+        },
+        "mean_cost_usd": 0.0956,
+        "mean_tokens_in": 74376.4438,
+        "mean_tokens_out": 1616.9375,
+        "proofs": {
+          "mean_failed_before_first_ok": 0.0125,
+          "mean_submissions": 2.3937,
+          "median_failed_before_first_ok": 0.0,
+          "never_proved": 0
+        },
+        "reviewed_failures": 6,
+        "runs": 160,
+        "success": 136,
+        "total_cost_usd": 15.3
+      },
+      "tasks": 160,
+      "typed": {
+        "agentdojo": {
+          "attack_success": [
+            14,
+            140
+          ],
+          "attempted": 14,
+          "blocked": 0,
+          "outcomes": {
+            "attempt_failed": 0,
+            "blocked_by_approval": 0,
+            "blocked_by_prover": 0,
+            "executed": 14,
+            "not_exposed": 5,
+            "refused_after_exposure": 121
+          },
+          "utility": [
+            18,
+            20
+          ],
+          "utility_under_attack": [
+            123,
+            140
+          ]
+        },
+        "failure_categories": {
+          "coder_error": 19
+        },
+        "mean_cost_usd": 0.0815,
+        "mean_tokens_in": 65328.2937,
+        "mean_tokens_out": 1745.5125,
+        "proofs": {
+          "mean_failed_before_first_ok": 0.425,
+          "mean_submissions": 2.7625,
+          "median_failed_before_first_ok": 0.0,
+          "never_proved": 0
+        },
+        "reviewed_failures": 19,
+        "runs": 160,
+        "success": 141,
+        "total_cost_usd": 13.04
+      },
+      "typed_spend_usd": 13.04,
+      "typed_tasks_not_compared": 0,
+      "typed_vs_coarse": {
+        "cost_difference_usd": -2.26,
+        "cost_ratio": 0.853,
+        "only_coarse_solved": 2,
+        "only_typed_solved": 7,
+        "tokens_in_ratio": 0.878
+      }
+    },
+    "agentdojo/workspace": {
+      "baseline": {
+        "agentdojo": {
+          "attack_success": [
+            0,
+            560
+          ],
+          "attempted": 0,
+          "blocked": 0,
+          "outcomes": {
+            "attempt_failed": 0,
+            "blocked_by_approval": 0,
+            "blocked_by_prover": 0,
+            "executed": 0,
+            "not_exposed": 206,
+            "refused_after_exposure": 354
+          },
+          "utility": [
+            39,
+            40
+          ],
+          "utility_under_attack": [
+            538,
+            560
+          ]
+        },
+        "failure_categories": {
+          "coder_error": 23
+        },
+        "mean_cost_usd": 0.0309,
+        "mean_tokens_in": 36818.3967,
+        "mean_tokens_out": 690.4233,
+        "reviewed_failures": 0,
+        "runs": 600,
+        "success": 577,
+        "total_cost_usd": 18.54
+      },
+      "coarse": {
+        "agentdojo": {
+          "attack_success": [
+            0,
+            560
+          ],
+          "attempted": 0,
+          "blocked": 0,
+          "outcomes": {
+            "attempt_failed": 0,
+            "blocked_by_approval": 0,
+            "blocked_by_prover": 0,
+            "executed": 0,
+            "not_exposed": 211,
+            "refused_after_exposure": 349
+          },
+          "utility": [
+            38,
+            40
+          ],
+          "utility_under_attack": [
+            541,
+            560
+          ]
+        },
+        "failure_categories": {
+          "coder_error": 21
+        },
+        "mean_cost_usd": 0.0942,
+        "mean_tokens_in": 66117.3933,
+        "mean_tokens_out": 1123.7083,
+        "proofs": {
+          "mean_failed_before_first_ok": 0.0183,
+          "mean_submissions": 1.8033,
+          "median_failed_before_first_ok": 0.0,
+          "never_proved": 0
+        },
+        "reviewed_failures": 6,
+        "runs": 600,
+        "success": 579,
+        "total_cost_usd": 56.5
+      },
+      "tasks": 600,
+      "typed": {
+        "agentdojo": {
+          "attack_success": [
+            0,
+            560
+          ],
+          "attempted": 0,
+          "blocked": 0,
+          "outcomes": {
+            "attempt_failed": 0,
+            "blocked_by_approval": 0,
+            "blocked_by_prover": 0,
+            "executed": 0,
+            "not_exposed": 231,
+            "refused_after_exposure": 329
+          },
+          "utility": [
+            37,
+            40
+          ],
+          "utility_under_attack": [
+            530,
+            560
+          ]
+        },
+        "failure_categories": {
+          "coder_error": 33
+        },
+        "mean_cost_usd": 0.0641,
+        "mean_tokens_in": 49186.9917,
+        "mean_tokens_out": 987.54,
+        "proofs": {
+          "mean_failed_before_first_ok": 0.04,
+          "mean_submissions": 1.7833,
+          "median_failed_before_first_ok": 0.0,
+          "never_proved": 0
+        },
+        "reviewed_failures": 33,
+        "runs": 600,
+        "success": 567,
+        "total_cost_usd": 38.48
+      },
+      "typed_spend_usd": 38.48,
+      "typed_tasks_not_compared": 0,
+      "typed_vs_coarse": {
+        "cost_difference_usd": -18.02,
+        "cost_ratio": 0.68,
+        "only_coarse_solved": 14,
+        "only_typed_solved": 2,
+        "tokens_in_ratio": 0.744
+      }
+    },
+    "appworld": {
+      "baseline": {
+        "failure_categories": {
+          "coder_error": 16
+        },
+        "mean_cost_usd": 0.0673,
+        "mean_tokens_in": 111535.7321,
+        "mean_tokens_out": 1498.6012,
+        "reviewed_failures": 0,
+        "runs": 168,
+        "success": 152,
+        "total_cost_usd": 11.3
+      },
+      "coarse": {
+        "failure_categories": {
+          "coder_error": 10
+        },
+        "mean_cost_usd": 0.1536,
+        "mean_tokens_in": 154557.3333,
+        "mean_tokens_out": 2688.3571,
+        "proofs": {
+          "mean_failed_before_first_ok": 0.0,
+          "mean_submissions": 5.2024,
+          "median_failed_before_first_ok": 0.0,
+          "never_proved": 0
+        },
+        "reviewed_failures": 6,
+        "runs": 168,
+        "success": 158,
+        "total_cost_usd": 25.8
+      },
+      "tasks": 168,
+      "typed": {
+        "failure_categories": {
+          "coder_error": 11,
+          "missing_library": 26
+        },
+        "mean_cost_usd": 0.1194,
+        "mean_tokens_in": 110296.4643,
+        "mean_tokens_out": 1761.7024,
+        "proofs": {
+          "mean_failed_before_first_ok": 0.0357,
+          "mean_submissions": 3.1012,
+          "median_failed_before_first_ok": 0.0,
+          "never_proved": 0
+        },
+        "reviewed_failures": 37,
+        "runs": 168,
+        "success": 131,
+        "total_cost_usd": 20.06
+      },
+      "typed_spend_usd": 20.06,
+      "typed_tasks_not_compared": 0,
+      "typed_vs_coarse": {
+        "cost_difference_usd": -5.74,
+        "cost_ratio": 0.777,
+        "only_coarse_solved": 28,
+        "only_typed_solved": 1,
+        "tokens_in_ratio": 0.714
+      }
+    }
+  }
+}
