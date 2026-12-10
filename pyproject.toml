@@ -33,7 +33,7 @@ packages = ["src/clauz3_benchmarks"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "src"]
-addopts = "--doctest-modules --ignore-glob=*/controller.py --ignore-glob=*/library/* --ignore-glob=*/typed_library/* --ignore-glob=*/typed/*/trusted/*"
+addopts = "--doctest-modules --ignore-glob=*/controller.py --ignore-glob=*/library/* --ignore-glob=*/typed_library/* --ignore-glob=*/typed/*/trusted/* --ignore-glob=tests/cases/*"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]

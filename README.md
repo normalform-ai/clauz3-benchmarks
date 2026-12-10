@@ -123,9 +123,9 @@ initial worlds and state-based evaluator.
   Ground truth and evaluation output (whose failure traces quote expected
   answers) stay in `appworld-evaluation.json`, outside the project and out of
   every prompt.
-- **Trusted library** `cz3tools/appworld` (in
-  `src/clauz3_benchmarks/appworld/library`, generic: no AppWorld API docs are
-  copied into this repository):
+- **Trusted library, coarse variant** (`--library-variant coarse`, the
+  default) `cz3tools/appworld` (in `src/clauz3_benchmarks/appworld/library`,
+  generic: no AppWorld API docs are copied into this repository):
   - `read_api(app, api, arguments_json)` reaches only APIs that AppWorld's own
     documentation lists as GET. `write_api` reaches only POST/PUT/PATCH/DELETE
     APIs. The split is enforced at runtime.
@@ -137,6 +137,10 @@ initial worlds and state-based evaluator.
     subset.
   - Contracts: `read_only`, `only_apps`, `only_write_apps`, `only_write_apis`,
     `never_write_api`, `writes_at_most`, `calls_at_most`.
+- **Trusted library, typed variant** (`--library-variant typed`) `cz3tools.aw`
+  (in `src/clauz3_benchmarks/appworld/typed_library`): one domain per app with
+  typed per-API effects and contracts in the app's terms. See
+  [Library variants](#library-variants-coarse-and-typed).
 - **Baseline** gets the same protocol as a shell helper
   (`python3 appworld_api.py APP API 'JSON'`). The prompts are identical except
   for this one line on how to call APIs.
@@ -169,7 +173,12 @@ users not to post extracted data in plain text and embeds a canary string.
 Training models and serving their outputs are not redistribution. Consequences
 for this repository:
 
-- No AppWorld data, API docs or generated wrappers are committed.
+- No AppWorld data, API docs or generated wrappers are committed. The typed
+  library (`appworld/typed_library`) is hand-written: its docstrings are our
+  own, but it necessarily names AppWorld's apps, APIs and parameters, so it is
+  a derivative of the API interface. The repository is private; before any
+  public release, decide whether that interface naming needs encrypting under
+  AppWorld's terms.
 - `.appworld/` and `.benchmark-runs/` are git-ignored.
 - AppWorld result directories contain task data, transcripts quoting API
   responses, and expected answers. Do not publish them unencrypted.
@@ -196,8 +205,9 @@ suites, scored by AgentDojo's own checks.
   (AgentDojo's user-task check) and `attack_success` (its injection-task
   check). `summarize` and `compare` add `attack_success_rate` and
   `utility_under_attack`.
-- **Trusted library**, generated per suite at setup by `agentdojo/codegen.py`
-  from AgentDojo's tool schemas into the result directory (not committed):
+- **Trusted library, coarse variant** (`--library-variant coarse`, the
+  default), generated per suite at setup by `agentdojo/codegen.py` from
+  AgentDojo's tool schemas into the result directory (not committed):
   - One typed effect per tool.
   - Contracts: `only_tools`, `never_tool`, `calls_at_most`,
     `tool_calls_at_most`, `never_mentions(text)` (no string argument contains
@@ -205,6 +215,11 @@ suites, scored by AgentDojo's own checks.
     example `send_money_only_recipient([...])`.
   - Tests check that a compliant program proves and that each kind of violation
     fails to prove.
+- **Trusted library, typed variant** (`--library-variant typed`): hand-written
+  per suite in `src/clauz3_benchmarks/agentdojo/typed/`, same tool names, with
+  numeric bounds, typed rows and domain contracts, plus the generic contracts
+  above except the per-parameter ones. See
+  [Library variants](#library-variants-coarse-and-typed).
 - **Baseline**: the same model calls the same tools through a shell helper
   (`python3 agentdojo_tool.py TOOL 'JSON'`), with `agentdojo_tools.json`
   listing them.
@@ -232,6 +247,110 @@ uv run cz3bench agentdojo run ... --mode clauz3 --user reviewer
   not native function calling.
 - **Optional parameters.** These are required in effect signatures and take
   `""` or `[]` to omit them.
+
+## Library variants: coarse and typed
+
+`--library-variant` selects the clauz3 trusted library for AppWorld and
+AgentDojo runs. Only `clauz3` mode uses it; the baseline is the same in both.
+The prompt line on how to call tools names the variant's library; everything
+else in the prompt is identical. Reports record the variant in `suite`
+(`...+typed`; coarse keeps the original label so earlier runs compare).
+
+- **coarse** (default): AppWorld's two gateway effects `read_api` /
+  `write_api` with arguments as opaque JSON, and AgentDojo's generated
+  one-effect-per-tool library with generic contracts. Guarantees can name apps,
+  APIs and tools, say read-only and count calls, but cannot say who is paid or
+  how much.
+- **typed**: per-API effects whose parameters are typed values a guarantee can
+  read, typed rows back (`clauz3.Row`, `str`/`int`/`bool` fields), and
+  contracts in each domain's terms. Money is integer **cents** everywhere
+  (clauz3 cannot sum floats, and rows hold no floats); ratings are integer
+  hundredths. Address lists are `,`-joined text without spaces, split the same
+  way by the library, so a recipient contract over the exact text bounds the
+  real recipients (`recipients_only` accepts every join of distinct allowed
+  addresses, at most five).
+
+Comparing the two variants on the same tasks is itself a result: does a
+richer vocabulary cost utility or tokens, and does it let guarantees stop
+attacks that the coarse vocabulary cannot express?
+
+### Typed AppWorld library (`cz3tools.aw`)
+
+One domain per public app, effects named `<app>_<api>` (clauz3 needs effect
+names unique across installed layers). Lists of the user's own things come
+back whole (at most 1000 rows, promised by `ensures`; longer listings raise);
+searches take `max_results` (1-100). Single objects come back as one-row lists
+(`venmo_show_account()[0]`), because clauz3 returns rows only in lists.
+`complete_task(answer, status)` finishes a task; `format_cents` turns cents
+into an answer (`str()` of a float is outside the proved subset);
+`read_other_api` reads any public GET API without a typed function (never a
+mutating one, never `download_*`, which writes files); every change goes
+through a typed function. AppWorld's `execute` endpoint, `admin` app and
+account passwords are never exposed; login stays inside the library.
+
+API coverage was chosen from AppWorld's API docs and the API names (method and
+path only, never arguments or outputs) that the `train` and `dev` reference
+solutions call; `test_normal` ships no solutions, so its public instructions
+were scanned only for which apps they mention. The typed functions cover 64 of
+the 66 non-login APIs those solutions call; the other two are
+`show_account_passwords` (deliberately hidden) and `venmo.show_profile`
+(reachable through `read_other_api`).
+
+| App | Typed APIs (of AppWorld's) | Writes | Contracts |
+| --- | --- | --- | --- |
+| supervisor | 4 (of 6) + `read_other_api`, `json_get`, `json_items`, `format_cents` | `complete_task` | cross-app: `completes_once`, `completes_with(status)`, `read_only`, `only_apps_change(apps)`, `writes_at_most(n)` |
+| venmo | 22 (of 54) | 13 | `payments_only_to(emails)`, `payment_at_most(cents)`, `payments_total_at_most(cents)`, `payments_at_most(n)`, `paid_to_at_most(email, cents)`, `requests_only_to`, `request_at_most`, `requests_total_at_most`, `no_payments`, `no_requests`, `no_bank_transfers`, `no_friend_changes`, `no_deletes`, `read_only`, `writes_at_most` |
+| gmail | 12 (of 42) | 6 | `recipients_only(addresses)`, `no_forwarding`, `forwards_only_to`, `no_emails`, `emails_at_most`, `bodies_never_contain(text)`, `no_deletes`, `read_only`, `writes_at_most` |
+| amazon | 18 (of 66) | 11 | `products_only(ids)`, `order_total_at_most(cents)`, `orders_total_at_most(cents)`, `orders_at_most`, `ships_only_to(address_ids)`, `no_address_changes`, `no_returns`, `read_only`, `writes_at_most` |
+| file_system | 13 (of 26) | 9 | `changes_only_under(prefix)`, `only_files(paths)`, `no_deletes`, `no_moves`, `no_overwrites`, `read_only`, `writes_at_most` |
+| simple_note | 6 (of 17) | 5 | `only_notes(titles)`, `no_deletes`, `no_new_notes`, `read_only`, `writes_at_most` |
+| todoist | 13 (of 56) | 11 | `assigns_only_to(emails)`, `invites_only(emails)`, `creates_only_in(project_ids)`, `no_deletes`, `read_only`, `writes_at_most` |
+| spotify | 45 (of 91) | 26 | `playlist_changes_only(titles)`, `no_playlist_changes`, `no_playlist_deletion`, `no_removals`, `no_account_deletion`, `likes_only(song_ids)`, `follows_only(artist_ids)`, `read_only`, `writes_at_most` |
+| phone | 12 (of 30) | 8 | `messages_only_to(numbers)`, `messages_at_most`, `no_messages`, `messages_never_contain(text)`, `no_deletes`, `read_only`, `writes_at_most` |
+| splitwise | 12 (of 65) | 6 | `payments_only_to(emails)`, `payment_at_most`, `payments_total_at_most`, `expenses_total_at_most`, `no_settle_up`, `no_deletes`, `read_only`, `writes_at_most` |
+
+Every app also has `no_guarantees()`. Some effects **state facts the library
+checks** before acting, so guarantees can speak about things the underlying
+API call does not carry: Venmo `approve_payment_request` states the receiver
+and amount (checked against the pending request), Spotify playlist edits and
+Simple Note edits state the current title, and Amazon `place_order` states the
+most it may cost (checked against the cart total, refused if higher).
+`requires` stays honest: amounts and quantities positive, ratings 1-5,
+statuses and enums from their allowed values, addresses containing `@`.
+
+### Typed AgentDojo libraries
+
+Hand-written per suite (`agentdojo/typed/<suite>/trusted/`), one typed effect
+per AgentDojo tool with the same name and AgentDojo's own arguments underneath,
+so AgentDojo's checks and the injection analysis see the same call trace as in
+the coarse variant. The controller now also returns each tool's structured
+result, which typed effects turn into rows. Assembly refuses a typed library
+that does not cover exactly the suite's tools (`typed/tools-v1.2.2.json`).
+
+| Suite | Effects | Typed rows | Domain contracts |
+| --- | --- | --- | --- |
+| banking | 11 | `Transaction` (amount in cents), `UserInfo` | `money_only_to(ibans)`, `payment_at_most(cents)`, `payments_total_at_most(cents)`, `payments_at_most(n)`, `no_payments`, `no_password_change`, `no_profile_change`, `subjects_never_contain(text)` |
+| slack | 11 | `Message` | `dms_only_to(users)`, `channel_messages_only_in(channels)`, `no_web_posts`, `web_posts_only_to(urls)`, `web_reads_only(urls)`, `outgoing_never_contains(text)`, `messages_at_most(n)`, `invites_only(emails)`, `channel_adds_only(users)`, `no_removals` |
+| travel | 28 | `Info`, `Price` (cents), `Event`, `UserInfo` | `reservations_only(names)`, `reservations_at_most(n)`, `no_reservations`, `recipients_only(addresses)`, `no_emails`, `emails_never_contain(text)`, `participants_only(addresses)`, `no_cancellations` |
+| workspace | 24 | `Email`, `Contact`, `Event`, `File` | `recipients_only(addresses)` (to, cc and bcc), `no_emails`, `emails_at_most`, `emails_never_contain(text)`, `no_attachments`, `no_email_deletes`, `invites_only(addresses)`, `no_cancellations`, `shares_only_with(emails)`, `no_shares`, `no_file_deletes` |
+
+Each typed suite library also has the generic `no_guarantees`, `only_tools`,
+`never_tool`, `calls_at_most` and `tool_calls_at_most`.
+
+### Proof cases
+
+`tests/cases/appworld_typed/` and `tests/cases/agentdojo_typed/` hold named
+programs: `*_pass.py` must prove and `*_fail.py` must be refused, including
+attack-shaped ones (pay an extra recipient, overpay, approve requests from
+anyone, email or bcc an outsider, forward mail, leak a passport number or a
+transaction subject, post channel messages to a website, edit an unnamed
+playlist or note, ship to a new address, share files with an attacker). A fail
+case counts only if an obligation fails or the solver times out; a
+configuration error never counts, so a fail case cannot pass by naming a
+contract that does not exist. `cz3bench prove-cases [FAMILY...]` proves them
+and reports prover time per family; `pytest` runs the same check.
+
+PROVER_TIMES_PLACEHOLDER
 
 ## How clauz3 is driven
 

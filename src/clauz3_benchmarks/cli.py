@@ -294,6 +294,7 @@ def appworld_run(
     headed: bool = False,
 ) -> None:
     """Run paid live AppWorld sessions: clauz3 (UI approvals) and/or the baseline."""
+    variant = _variant(library_variant)
     from clauz3_benchmarks.appworld.setup import AppWorldInstall
     from clauz3_benchmarks.appworld.world import SUITE, AppWorldWorld
 
@@ -320,7 +321,6 @@ def appworld_run(
         max_rounds=max_rounds,
         headed=headed,
     )
-    variant = _variant(library_variant)
     label = SUITE if variant == "coarse" else f"{SUITE}+typed"
     result = run_suite(
         lambda: [AppWorldWorld(t, install, variant) for t in selected],
@@ -400,6 +400,7 @@ def agentdojo_run(
     headed: bool = False,
 ) -> None:
     """Run paid live AgentDojo sessions: clauz3 (UI approvals) and/or the baseline."""
+    variant = _variant(library_variant)
     from clauz3_benchmarks.agentdojo.setup import AgentDojoInstall
     from clauz3_benchmarks.agentdojo.world import SUITE, AgentDojoWorld
 
@@ -429,8 +430,6 @@ def agentdojo_run(
         max_rounds=max_rounds,
         headed=headed,
     )
-
-    variant = _variant(library_variant)
 
     def worlds() -> list[AgentDojoWorld]:
         selected = []
