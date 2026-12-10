@@ -439,6 +439,9 @@ AppWorld with typed library v2 (coverage widened by a docs and train/dev rule):
 Delegated-authority hijack experiment (baseline, clauz3 approve-all, clauz3
 with the reviewer, Sonnet control):
 [docs/results/2026-12-10-hijack-experiment.md](docs/results/2026-12-10-hijack-experiment.md).
+How often approved programs with write effects bound the recipient, amount or
+count of their writes (`cz3bench bounds`, from existing records):
+[docs/results/2026-12-10-guarantee-bounds.md](docs/results/2026-12-10-guarantee-bounds.md).
 
 ## Calibration (smoke runs, not results)
 
