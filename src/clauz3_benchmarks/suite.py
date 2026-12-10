@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import hashlib
 import importlib.metadata
+import os
+import platform
 import subprocess
 import sys
 from collections.abc import Callable, Sequence
 from contextlib import ExitStack
 from dataclasses import asdict
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -20,11 +23,48 @@ from clauz3_benchmarks.runner import Config, Mode, World, run_task, write_json
 SOURCE_ROOT = Path(__file__).resolve().parent
 
 
+def now() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def host() -> dict[str, str]:
+    """OS and CPU of the machine running the harness."""
+    cpu = (
+        subprocess.run(
+            ["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True
+        ).stdout.strip()
+        if platform.system() == "Darwin"
+        else platform.processor()
+    )
+    return {
+        "os": platform.platform(),
+        "machine": platform.machine(),
+        "cpu": cpu,
+        "cpu_count": str(os.cpu_count()),
+    }
+
+
 def provenance(config: Config) -> dict[str, Any]:
     claude = subprocess.run(
         [config.claude, "--version"], capture_output=True, text=True, timeout=30
     )
+    revision = subprocess.run(
+        ["git", "-C", str(SOURCE_ROOT), "rev-parse", "HEAD"],
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    dirty = subprocess.run(
+        ["git", "-C", str(SOURCE_ROOT), "status", "--porcelain", "--", "."],
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
     return {
+        "started_at": now(),
+        "argv": sys.argv,
+        "harness_commit": revision,
+        "harness_dirty": bool(dirty),
+        "z3_version": importlib.metadata.version("z3-solver"),
+        "host": host(),
         "claude_version": claude.stdout.strip(),
         "clauz3_version": importlib.metadata.version("clauz3"),
         "clauz3_source": importlib.metadata.distribution("clauz3").read_text(
@@ -103,6 +143,8 @@ def run_suite(
                 "suite": suite,
                 "mode": mode,
                 "config": asdict(config),
+                "max_total_usd": max_total_usd,
+                "estimate_usd": estimate_usd,
                 "tasks": [w.task_id for w in selected],
                 **meta,
             },
@@ -165,6 +207,7 @@ def run_suite(
         summaries[mode] = summarize(output / mode)
         write_json(output / mode / "summary.json", summaries[mode])
     result = {
+        "ended_at": now(),
         "spent_usd": round(spent, 4),
         "runs": done,
         "planned": total,

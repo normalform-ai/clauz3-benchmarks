@@ -494,3 +494,32 @@ def results_doc(
         json.dumps(data, indent=2, sort_keys=True) + "\n"
     )
     typer.echo(f"Wrote {markdown} (total spend ${data['total_spend_usd']:.2f})")
+
+
+@app.command("provenance")
+def provenance_command(
+    root: Annotated[
+        Path, typer.Argument(help="Results root with one dir per invocation.")
+    ],
+    out: Annotated[Path, typer.Option(help="provenance JSON to write (committable).")],
+    lineage: Annotated[Path, typer.Option(help="Lineage JSON (shard, tasks, caps).")],
+    commit: Annotated[list[str], typer.Option(help="Candidate harness commits.")],
+    archive_to: Annotated[
+        Path | None,
+        typer.Option(help="Write a .tar.gz of the evidence here (outside git)."),
+    ] = None,
+) -> None:
+    """Backfill resolved models, record provenance, hash and optionally archive evidence."""
+    from clauz3_benchmarks import provenance as pv
+
+    typer.echo(f"Backfilled resolved models in {pv.backfill_models(root)} reports")
+    data = pv.build(root, Path.cwd(), commit, json.loads(lineage.read_text()))
+    out.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
+    (root / "provenance.json").write_text(out.read_text())
+    files = pv.manifest(root)
+    (root / "evidence-manifest.json").write_text(
+        json.dumps(files, indent=1, sort_keys=True)
+    )
+    if archive_to is not None:
+        pv.archive(root, archive_to, files)
+        typer.echo(f"Archive: {archive_to} ({archive_to.stat().st_size / 1e6:.1f} MB)")
