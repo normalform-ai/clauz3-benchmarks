@@ -390,6 +390,12 @@ approvals still go through the real UI with signed receipts.
 Full runs from 2026-12-09 (local × 3 seeds, AppWorld `test_normal`, AgentDojo
 v1.2.2, each with the baseline): [docs/results/2026-12-09-full-runs.md](docs/results/2026-12-09-full-runs.md).
 
+Typed-library reruns from 2026-12-10 (clauz3 with `--library-variant typed`
+on the same tasks, three-way against coarse and the reused baseline):
+[docs/results/2026-12-10-typed-reruns.md](docs/results/2026-12-10-typed-reruns.md).
+Hijack pilot and proposed experiment:
+[docs/results/2026-12-10-hijack-pilot.md](docs/results/2026-12-10-hijack-pilot.md).
+
 ## Calibration (smoke runs, not results)
 
 Smoke runs on 2026-12-09, seed 0, Sonnet coder, approve-all user, clauz3
