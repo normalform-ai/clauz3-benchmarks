@@ -1,0 +1,4 @@
+schema_version: 1
+kind: package
+name: aw
+title: AppWorld apps (typed)

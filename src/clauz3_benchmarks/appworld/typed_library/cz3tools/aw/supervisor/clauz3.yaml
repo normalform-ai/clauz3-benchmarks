@@ -1,0 +1,10 @@
+schema_version: 1
+name: aw/supervisor
+title: AppWorld supervisor
+summary: >-
+  The user's profile, addresses and cards, finishing the task, and cross-app contracts (which apps change, how many changes).
+description: |
+  Typed benchmark library for the AppWorld adapter in clauz3-benchmarks. Each
+  effect calls one public API of a running AppWorld server, logging in with the
+  supervisor's stored credentials (programs never see passwords or tokens).
+  Money is in integer cents. Contracts here cover every typed write in every app.

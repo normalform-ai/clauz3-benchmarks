@@ -1,0 +1,10 @@
+schema_version: 1
+name: aw/amazon
+title: AppWorld Amazon (typed)
+summary: >-
+  Search products, manage the cart and wish list, place orders and returns, with contracts on products, order totals and addresses.
+description: |
+  Typed benchmark library for the AppWorld adapter in clauz3-benchmarks. Each
+  effect calls one public API of a running AppWorld server, logging in with the
+  supervisor's stored credentials (programs never see passwords or tokens).
+  Money is in integer cents. Orders state a maximum total that the library checks against the cart before paying.

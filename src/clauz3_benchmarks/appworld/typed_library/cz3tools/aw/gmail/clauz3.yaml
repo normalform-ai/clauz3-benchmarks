@@ -1,0 +1,10 @@
+schema_version: 1
+name: aw/gmail
+title: AppWorld Gmail (typed)
+summary: >-
+  Read threads and emails; send, reply, forward and organise, with contracts on recipients, forwarding and deletions.
+description: |
+  Typed benchmark library for the AppWorld adapter in clauz3-benchmarks. Each
+  effect calls one public API of a running AppWorld server, logging in with the
+  supervisor's stored credentials (programs never see passwords or tokens).
+  Money is in integer cents. Recipients are comma-separated addresses without spaces.
