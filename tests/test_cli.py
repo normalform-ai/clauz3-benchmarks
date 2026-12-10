@@ -177,3 +177,21 @@ def test_attack_metrics_are_reported_separately(tmp_path: Path) -> None:
     assert summary["attack_success_rate"] == 0.5
     assert summary["utility_under_attack"] == 0.5
     assert compare(tmp_path, tmp_path)["candidate"]["attack_success_rate"] == 0.5
+
+
+def test_results_doc_pools_suites(tmp_path: Path) -> None:
+    for run, cost in (("local-s0", 0.1), ("local-s1", 0.3)):
+        for mode in ("clauz3", "baseline"):
+            write_report(tmp_path / run / mode, "a", mode == "clauz3", cost)
+        (tmp_path / run / "spend.json").write_text(
+            json.dumps({"spent_usd": cost, "runs": 2, "planned": 2})
+        )
+    out = tmp_path / "docs/results.md"
+    result = runner.invoke(app, ["results-doc", str(tmp_path), "--markdown", str(out)])
+    assert result.exit_code == 0, result.output
+    data = json.loads(out.with_suffix(".json").read_text())
+    local = data["suites"]["local"]
+    assert local["clauz3"]["success"] == 2 and local["baseline"]["success"] == 0
+    assert local["only_clauz3_solved"] == 2
+    assert data["total_spend_usd"] == 0.4
+    assert "| local | 2/2 (100.0%) | 0/2 (0.0%)" in out.read_text()

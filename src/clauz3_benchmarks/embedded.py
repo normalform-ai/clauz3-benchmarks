@@ -33,13 +33,26 @@ def stop(process: subprocess.Popen[Any], grace: float = 8) -> None:
     """Terminate a process group: SIGTERM, then SIGKILL after ``grace`` seconds."""
     if process.poll() is not None:
         return
-    os.killpg(process.pid, signal.SIGTERM)
+    _signal_group(process, signal.SIGTERM)
     deadline = time.monotonic() + grace
     while time.monotonic() < deadline and process.poll() is None:
         time.sleep(0.1)
     if process.poll() is None:
-        os.killpg(process.pid, signal.SIGKILL)
+        _signal_group(process, signal.SIGKILL)
         process.wait(timeout=5)
+
+
+def _signal_group(process: subprocess.Popen[Any], signum: int) -> None:
+    """Signal the process group, or the process alone if the group is gone.
+
+    macOS refuses ``killpg`` with EPERM when only zombies remain in the
+    group, and the leader may exit between the poll and the signal.
+    """
+    try:
+        os.killpg(process.pid, signum)
+    except (PermissionError, ProcessLookupError):
+        if process.poll() is None:
+            process.send_signal(signum)
 
 
 @dataclass

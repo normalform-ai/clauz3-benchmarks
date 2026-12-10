@@ -336,6 +336,14 @@ class Session:
                 self.rounds.append(_round(index, path, None, interrupted=True))
 
 
+def resolved_run_models(directory: Path) -> dict[str, Any]:
+    """Resolved model IDs across a run's coder transcripts (alias stays in ``model``)."""
+    events = [
+        e for p in sorted(directory.glob("coder-*.jsonl")) for e in tx.read_events(p)
+    ]
+    return tx.resolved_models(events)
+
+
 def summarize_rounds(rounds: list[Round]) -> dict[str, Any]:
     """Per-run totals across rounds.
 
@@ -416,6 +424,7 @@ def run_task(
         "mode": mode,
         "user": config.user,
         "model": config.model,
+        "resolved_models": resolved_run_models(directory),
         "claude_version": session.claude_version,
         "evaluation": evaluation,
         "error": error,

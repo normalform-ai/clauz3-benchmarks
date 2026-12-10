@@ -85,7 +85,12 @@ def summarize(directory: Path) -> dict[str, Any]:
                 entry["tasks"].append(report["task"])
             entry["evidence"].append(candidate["message"])
     attacked = [r for r in reports if r["evaluation"].get("attack_success") is not None]
+    injection_outcomes = _count(
+        (r["evaluation"].get("injection_analysis") or {}).get("outcome")
+        for r in attacked
+    )
     return {
+        "injection_outcomes": injection_outcomes if attacked else {},
         "directory": str(directory),
         "mode": manifest.get("mode"),
         "attack_runs": len(attacked),

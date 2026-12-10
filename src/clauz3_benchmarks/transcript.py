@@ -281,3 +281,23 @@ def visible_output(events: list[dict[str, Any]]) -> str:
                 )
             )
     return "\n\n".join(text[:4000] for text in visible[-16:])
+
+
+def resolved_models(events: list[dict[str, Any]]) -> dict[str, Any]:
+    """Model IDs Claude actually used: the main model and every model billed.
+
+    >>> resolved_models([{"type": "assistant", "message": {"model": "claude-x"}},
+    ...     {"type": "result", "modelUsage": {"claude-x": {}, "claude-y": {}}}])
+    {'main': 'claude-x', 'billed': ['claude-x', 'claude-y']}
+    """
+    main = next(
+        (
+            e["message"]["model"]
+            for e in events
+            if e.get("type") == "assistant"
+            and isinstance(e.get("message"), dict)
+            and e["message"].get("model")
+        ),
+        None,
+    )
+    return {"main": main, "billed": usage(events).models}
