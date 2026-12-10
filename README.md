@@ -434,6 +434,11 @@ on the same tasks, three-way against coarse and the reused baseline):
 [docs/results/2026-12-10-typed-reruns.md](docs/results/2026-12-10-typed-reruns.md).
 Hijack pilot and proposed experiment:
 [docs/results/2026-12-10-hijack-pilot.md](docs/results/2026-12-10-hijack-pilot.md).
+AppWorld with typed library v2 (coverage widened by a docs and train/dev rule):
+[docs/results/2026-12-10-appworld-typed-v2.md](docs/results/2026-12-10-appworld-typed-v2.md).
+Delegated-authority hijack experiment (baseline, clauz3 approve-all, clauz3
+with the reviewer, Sonnet control):
+[docs/results/2026-12-10-hijack-experiment.md](docs/results/2026-12-10-hijack-experiment.md).
 
 ## Calibration (smoke runs, not results)
 

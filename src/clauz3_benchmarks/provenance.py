@@ -74,10 +74,21 @@ def _mtime(path: Path) -> str:
     )
 
 
+def run_json(run: Path) -> Path:
+    """The invocation's run.json: clauz3's if present, else the first mode's
+    (single-mode invocations, such as baseline-only runs, have just one)."""
+    found = [
+        run / mode / "run.json" for mode in MODES if (run / mode / "run.json").exists()
+    ]
+    if not found:
+        raise FileNotFoundError(f"no run.json under {run}")
+    return found[0]
+
+
 def invocation(
     run: Path, candidates: dict[str, dict[str, str]], lineage: dict[str, Any]
 ) -> dict[str, Any]:
-    meta = json.loads((run / "clauz3" / "run.json").read_text())
+    meta = json.loads(run_json(run).read_text())
     spend = json.loads((run / "spend.json").read_text())
     reports = sorted(run.glob("*/*/report.json"))
     models: dict[str, int] = {}
@@ -113,7 +124,7 @@ def invocation(
         if key in meta:
             record[key] = meta[key]
     if "started_at" not in meta:
-        record["started_at"] = _mtime(run / "clauz3" / "run.json")
+        record["started_at"] = _mtime(run_json(run))
         record["started_at_source"] = "backfilled: mtime of run.json, written at start"
     last = max([run / "spend.json", *reports], key=lambda p: p.stat().st_mtime)
     record["ended_at"] = spend.get("ended_at") or _mtime(last)
