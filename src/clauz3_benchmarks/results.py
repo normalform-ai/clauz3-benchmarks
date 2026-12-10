@@ -10,7 +10,6 @@ Markdown and JSON contain no transcripts, task data or expected answers.
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 from statistics import mean, median
 from typing import Any
@@ -23,15 +22,14 @@ MODES = ("clauz3", "baseline")
 
 
 def suite_of(name: str) -> str:
-    """The suite a run directory belongs to.
+    """The suite a run directory belongs to (shards, seeds and top-ups pool).
 
-    >>> [suite_of(n) for n in ["local-s2", "appworld-1", "agentdojo-workspace-0",
-    ...     "agentdojo-banking"]]
-    ['local', 'appworld', 'agentdojo/workspace', 'agentdojo/banking']
+    >>> [suite_of(n) for n in ["local-s2", "appworld-1", "appworld-0b",
+    ...     "agentdojo-workspace-0", "agentdojo-workspace-top-2", "agentdojo-banking"]]
+    ['local', 'appworld', 'appworld', 'agentdojo/workspace', 'agentdojo/workspace', 'agentdojo/banking']
     """
-    if name.startswith("agentdojo-"):
-        return "agentdojo/" + re.sub(r"-\d+$", "", name.removeprefix("agentdojo-"))
-    return re.sub(r"-(s?\d+)$", "", name)
+    parts = name.split("-")
+    return f"agentdojo/{parts[1]}" if parts[0] == "agentdojo" else parts[0]
 
 
 def pool(root: Path) -> dict[str, Any]:
