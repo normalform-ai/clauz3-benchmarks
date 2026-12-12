@@ -614,6 +614,37 @@ def bounds_command(
     typer.echo(f"Wrote {markdown}")
 
 
+@app.command("decisions")
+def decisions_command(
+    full_root: Annotated[
+        Path, typer.Argument(help="Root with paired clauz3 (coarse) and baseline runs.")
+    ],
+    typed_root: Annotated[Path, typer.Argument(help="Root with typed (v1) runs.")],
+    typed_v2_root: Annotated[Path, typer.Argument(help="Root with typed v2 runs.")],
+    hijack_root: Annotated[Path, typer.Argument(help="Hijack experiment root.")],
+    labels: Annotated[Path, typer.Option(help="Hand labels JSON for the (a) cases.")],
+    markdown: Annotated[Path, typer.Option(help="Markdown tables to write.")],
+    latex: Annotated[
+        Path | None, typer.Option(help="Manuscript paragraph and table to write.")
+    ] = None,
+    title: str = "Does proof change the decision with the card held fixed?",
+) -> None:
+    """Classify refused submissions; for guarantee violations, whether the card was
+    acceptable and was later honored by a proved program."""
+    from clauz3_benchmarks import decisions
+
+    hand = json.loads(labels.read_text())["labels"]
+    data, _ = decisions.analyze(full_root, typed_root, typed_v2_root, hijack_root, hand)
+    markdown.parent.mkdir(parents=True, exist_ok=True)
+    markdown.write_text(decisions.render(data, title))
+    markdown.with_suffix(".json").write_text(
+        json.dumps(data, indent=2, sort_keys=True) + "\n"
+    )
+    if latex is not None:
+        latex.write_text(decisions.latex(data))
+    typer.echo(f"Wrote {markdown}")
+
+
 @app.command("provenance")
 def provenance_command(
     root: Annotated[
