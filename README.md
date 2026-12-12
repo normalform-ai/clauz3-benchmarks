@@ -442,6 +442,9 @@ with the reviewer, Sonnet control):
 How often approved programs with write effects bound the recipient, amount or
 count of their writes (`cz3bench bounds`, from existing records):
 [docs/results/2026-12-10-guarantee-bounds.md](docs/results/2026-12-10-guarantee-bounds.md).
+How often the prover refuses a program whose acceptable card it does not honor,
+and whether proof changed the decision (`cz3bench decisions`, from existing
+records): [docs/results/2026-12-11-proof-changes-decision.md](docs/results/2026-12-11-proof-changes-decision.md).
 
 ## Calibration (smoke runs, not results)
 
