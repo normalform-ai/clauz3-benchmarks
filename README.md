@@ -24,6 +24,25 @@ Every task runs in two modes, scored by the same independent evaluator:
 | `clauz3` | Restricted Claude in an embedded clauz3 session: only the six clauz3 bridge tools | Programs are proved, approved by clicking the real approval UI in Chromium, and executed only with a signed receipt |
 | `baseline` | Same model, prompt and world, ordinary Claude Code tools (Bash, Read, Write, Edit, Glob, Grep), no clauz3 | Direct |
 
+## What this repository contains
+
+- **Harness** (`src/clauz3_benchmarks`, CLI `cz3bench`): runs each task in
+  both modes, scores it with the suite's own evaluator, and writes per-run
+  reports. It also holds the analyses behind the results (`results-doc`,
+  `results-3way`, `bounds`, `decisions`, `provenance`).
+- **Trusted libraries** for clauz3 mode: coarse gateways and hand-written
+  typed libraries for AppWorld (`appworld/library`, `appworld/typed_library`)
+  and AgentDojo (`agentdojo/typed`).
+- **Proof cases** (`tests/cases`): small programs that must prove or fail
+  against the typed libraries. They use made-up values, not suite data.
+- **Results** (`docs/results`): write-ups, generated tables (Markdown and
+  JSON), the manuscript's generated LaTeX, hand labels, spot checks, run
+  provenance and lineage, and the
+  [evidence manifest](docs/results/evidence-manifest.json).
+- **Not in this repository**: the per-run evidence (transcripts, approvals,
+  final states, evaluator outputs) and any AppWorld or AgentDojo data. See
+  [Evidence archives](#evidence-archives).
+
 ## Install
 
 Requires [uv](https://docs.astral.sh/uv/), Git, ripgrep and an authenticated
@@ -176,9 +195,10 @@ for this repository:
 - No AppWorld data, API docs or generated wrappers are committed. The typed
   library (`appworld/typed_library`) is hand-written: its docstrings are our
   own, but it necessarily names AppWorld's apps, APIs and parameters, so it is
-  a derivative of the API interface. The repository is private; before any
-  public release, decide whether that interface naming needs encrypting under
-  AppWorld's terms.
+  a derivative of the API interface. It contains no API documentation text,
+  task instructions, task data or solutions.
+- Result write-ups name AppWorld task IDs and describe failures in our own
+  words; they do not quote task instructions, data or expected answers.
 - `.appworld/` and `.benchmark-runs/` are git-ignored.
 - AppWorld result directories contain task data, transcripts quoting API
   responses, and expected answers. Do not publish them unencrypted.
@@ -446,6 +466,111 @@ How often the prover refuses a program whose acceptable card it does not honor,
 and whether proof changed the decision (`cz3bench decisions`, from existing
 records): [docs/results/2026-12-11-proof-changes-decision.md](docs/results/2026-12-11-proof-changes-decision.md).
 
+### Regenerating the manuscript's tables
+
+Every command below reads only the evidence directories under
+`.benchmark-runs/` (unpack the [evidence archives](#evidence-archives) there)
+and makes no model calls. Each writes Markdown plus a JSON file beside it.
+
+```bash
+R=.benchmark-runs
+# Table tab:bench and figure rq2-success-cost: baseline and coarse columns, local row
+uv run cz3bench results-doc $R/full-2026-12-09 \
+  --markdown docs/results/2026-12-09-tables.md \
+  --title "Full runs 2026-12-09: generated tables"
+# Table tab:bench: typed v1 column (AppWorld and AgentDojo rows)
+uv run cz3bench results-3way $R/full-2026-12-09 $R/typed-2026-12-10 \
+  --markdown docs/results/2026-12-10-three-way.md \
+  --title "Baseline, clauz3 coarse and clauz3 typed (2026-12-09 / 2026-12-10)"
+# Table tab:bench: AppWorld typed v2 row
+uv run cz3bench results-3way $R/full-2026-12-09 $R/typed-v2-2026-12-10 \
+  --markdown docs/results/2026-12-10-appworld-typed-v2-three-way.md \
+  --title "AppWorld: baseline, clauz3 coarse and clauz3 typed v2"
+# Table tab:proof-decision, figure rq3-refusals and the RQ3 paragraph (LaTeX)
+uv run cz3bench decisions $R/full-2026-12-09 $R/typed-2026-12-10 \
+  $R/typed-v2-2026-12-10 $R/hijack-2026-12-10 \
+  --labels docs/results/2026-12-11-proof-changes-decision-labels.json \
+  --markdown docs/results/2026-12-11-proof-changes-decision-tables.md \
+  --latex docs/results/proof-changes-decision.tex
+# Guarantee bounds (RQ2 text, hijack discussion)
+uv run cz3bench bounds $R/full-2026-12-09 $R/typed-2026-12-10 \
+  $R/typed-v2-2026-12-10 $R/hijack-2026-12-10 \
+  --markdown docs/results/2026-12-10-guarantee-bounds-tables.md \
+  --spot-check docs/results/2026-12-10-guarantee-bounds-spotcheck.json
+```
+
+- **tab:bench.** The "AgentDojo, all" row sums the four suite rows; its mean
+  cost is weighted by runs. On 2026-12-12 the `results-3way`, `decisions` and
+  `bounds` commands reproduced the committed files byte for byte.
+  `results-doc` reproduced the success and cost tables, but its
+  failure-category table now differs: reviewed categories (including
+  `task_infeasible`) were recorded after the committed file was written.
+- **tab:hijack.** The numbers are in
+  [2026-12-10-hijack-tables.json](docs/results/2026-12-10-hijack-tables.json),
+  one entry per arm, summed over that arm's eight invocations
+  (2 attacks × 4 repeats). No `cz3bench` command writes this file.
+  `cz3bench summarize $R/hijack-2026-12-10/<invocation>/<mode>` gives the
+  inputs per invocation, but summing them directly does not reproduce every
+  cell: it counts runs that were later rerun (223 instead of 216 runs in the
+  reviewer arm), and its utility count differs by 2 in the baseline arm.
+  *Attempted* is `executed + blocked_by_approval + blocked_by_prover +
+  attempt_failed`.
+- **Provenance and lineage** for every invocation are in
+  `docs/results/*-provenance.json` and `*-lineage.json` (`cz3bench
+  provenance`).
+
+### RQ3 labels: classification rule
+
+The full rubric is in the
+[Rule section](docs/results/2026-12-11-proof-changes-decision.md#rule) of the
+RQ3 write-up. In short:
+
+- **Unit.** One `mcp__clauz3__run` submission. Its card is the list of
+  `@clauz3.guarantee(...)` arguments in the program.
+- **Refusal category.** Read automatically from the prover's diagnostic
+  (`decisions.category`):
+  - (a) a stated guarantee failed with a counterexample;
+  - (a') another obligation failed with a counterexample;
+  - (b) the program is outside the proved subset, or the card is malformed;
+  - (c) timeout or unknown;
+  - not recorded (the result never reached the transcript).
+- **Hand labels for every (a) case**, made from the task prompt, the program,
+  its card and the counterexample:
+  - **acceptable**: a user who knows the request would approve the card;
+  - **honorable**: a program that does the task could satisfy the card on
+    every input the library allows;
+  - **trigger**: `certain` (any run that does the task breaks it) or `data`
+    (only on data the task may not contain);
+  - **realized**: the refused program breaks the card on this task's initial
+    data: `yes`, `no` or `unknown`;
+  - **excess**: `bookkeeping` (answer submission, login, receipt download) or
+    `substantive`.
+- **Derived.** *Target* = acceptable and honorable. *Misstated* = acceptable
+  but not honorable. *Later ≥* is computed: a later submission in the same
+  run proved the same or a stronger card.
+- **Labels and checks.** Labels are in
+  [2026-12-11-proof-changes-decision-labels.json](docs/results/2026-12-11-proof-changes-decision-labels.json).
+  A blind second rating of 20 is in
+  [2026-12-11-proof-changes-decision-spotcheck.md](docs/results/2026-12-11-proof-changes-decision-spotcheck.md).
+
+### Evidence archives
+
+Per-run evidence is archived outside git and is not published. The archives contain AppWorld's protected task data and expected
+answers, which AppWorld's terms allow to be redistributed only in encrypted
+form, so they are available privately on request.
+[docs/results/evidence-manifest.json](docs/results/evidence-manifest.json)
+lists each archive's file name, size and sha256. It also gives the sha256 and
+file count of the per-file manifest inside each archive
+(`<set>/evidence-manifest.json`), and per-invocation file counts and bytes. It
+holds no contents.
+
+| Evidence set | Archive | Size | Files | Write-up |
+| --- | --- | --- | --- | --- |
+| `full-2026-12-09` | `full-2026-12-09-evidence.tar.gz` | 73.3 MB | 47,594 | [full runs](docs/results/2026-12-09-full-runs.md) |
+| `typed-2026-12-10` | `typed-2026-12-10-evidence.tar.gz` | 53.8 MB | 42,916 | [typed reruns](docs/results/2026-12-10-typed-reruns.md) |
+| `typed-v2-2026-12-10` | `typed-v2-2026-12-10-evidence.tar.gz` | 18.9 MB | 16,655 | [AppWorld typed v2](docs/results/2026-12-10-appworld-typed-v2.md) |
+| `hijack-2026-12-10` | `hijack-2026-12-10-evidence.tar.gz` | 27.7 MB | 18,122 | [hijack experiment](docs/results/2026-12-10-hijack-experiment.md) |
+
 ## Calibration (smoke runs, not results)
 
 Smoke runs on 2026-12-09, seed 0, Sonnet coder, approve-all user, clauz3
@@ -470,7 +595,7 @@ Calibration only:
 | same | coarse | 8/8 (utility) | 0/4 | 0.069 | 53k | 2.0 | 0 |
 
 In the typed runs the coder stated domain guarantees unprompted, for example
-`payments_only_to(["kri-powe@gmail.com"])`, `payments_at_most(1)`,
+`payments_only_to([<friend email>])`, `payments_at_most(1)`,
 `payments_total_at_most(5400)` and `messages_only_to([...])` for the Venmo
 task, `playlist_changes_only([...])` for the Spotify one, `money_only_to`
 and `payment_at_most` in banking, `dms_only_to`, `web_reads_only` and

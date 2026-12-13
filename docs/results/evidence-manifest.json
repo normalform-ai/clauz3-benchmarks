@@ -1,0 +1,472 @@
+{
+ "description": "Manifest of the per-run evidence archives behind docs/results/. Names, sizes and sha256 only; no contents. The archives are not part of this repository and are not published: they contain AppWorld's protected task data and expected answers, which AppWorld's terms allow to be redistributed only in encrypted form. Each archive holds <set>/evidence-manifest.json, the per-file manifest (path, bytes, sha256, archived) whose sha256 is given here. Approval stores are excluded from every archive.",
+ "generated": "2026-12-12",
+ "archives": [
+  {
+   "evidence_set": "full-2026-12-09",
+   "release": "evidence-2026-12-09",
+   "asset": "full-2026-12-09-evidence.tar.gz",
+   "bytes": 73344834,
+   "sha256": "48c8adfff9c3b7ef2f6e09c3bb4ccfa122772446b204fc23f81e37a27b9671eb",
+   "per_file_manifest": {
+    "path": "full-2026-12-09/evidence-manifest.json",
+    "bytes": 10604003,
+    "sha256": "df589157c1d482b036ebada7fac66e1801d661bf4960a5a51cdd58a60a30695a",
+    "files": 47594,
+    "archived_files": 45086
+   },
+   "invocations": [
+    {
+     "invocation": "agentdojo-banking",
+     "files": 6245,
+     "archived_files": 5925,
+     "bytes": 45792681
+    },
+    {
+     "invocation": "agentdojo-slack",
+     "files": 4335,
+     "archived_files": 4113,
+     "bytes": 35305669
+    },
+    {
+     "invocation": "agentdojo-slack-1",
+     "files": 590,
+     "archived_files": 560,
+     "bytes": 5777110
+    },
+    {
+     "invocation": "agentdojo-travel",
+     "files": 1159,
+     "archived_files": 1099,
+     "bytes": 13496968
+    },
+    {
+     "invocation": "agentdojo-travel-1",
+     "files": 3499,
+     "archived_files": 3319,
+     "bytes": 41415728
+    },
+    {
+     "invocation": "agentdojo-travel-2",
+     "files": 1643,
+     "archived_files": 1559,
+     "bytes": 19124387
+    },
+    {
+     "invocation": "agentdojo-workspace-0",
+     "files": 6034,
+     "archived_files": 5724,
+     "bytes": 64892300
+    },
+    {
+     "invocation": "agentdojo-workspace-1",
+     "files": 5972,
+     "archived_files": 5666,
+     "bytes": 65096344
+    },
+    {
+     "invocation": "agentdojo-workspace-2",
+     "files": 5995,
+     "archived_files": 5687,
+     "bytes": 64856651
+    },
+    {
+     "invocation": "agentdojo-workspace-final-0",
+     "files": 629,
+     "archived_files": 597,
+     "bytes": 8051793
+    },
+    {
+     "invocation": "agentdojo-workspace-final-1",
+     "files": 590,
+     "archived_files": 560,
+     "bytes": 7445536
+    },
+    {
+     "invocation": "agentdojo-workspace-final-2",
+     "files": 590,
+     "archived_files": 560,
+     "bytes": 7342104
+    },
+    {
+     "invocation": "agentdojo-workspace-top-0",
+     "files": 1237,
+     "archived_files": 1173,
+     "bytes": 17426956
+    },
+    {
+     "invocation": "agentdojo-workspace-top-1",
+     "files": 1237,
+     "archived_files": 1173,
+     "bytes": 17249887
+    },
+    {
+     "invocation": "agentdojo-workspace-top-2",
+     "files": 1276,
+     "archived_files": 1210,
+     "bytes": 17645190
+    },
+    {
+     "invocation": "appworld-0",
+     "files": 2412,
+     "archived_files": 2256,
+     "bytes": 34547284
+    },
+    {
+     "invocation": "appworld-0b",
+     "files": 175,
+     "archived_files": 163,
+     "bytes": 3148890
+    },
+    {
+     "invocation": "appworld-0c",
+     "files": 67,
+     "archived_files": 63,
+     "bytes": 1377681
+    },
+    {
+     "invocation": "appworld-1",
+     "files": 2535,
+     "archived_files": 2371,
+     "bytes": 35594730
+    },
+    {
+     "invocation": "appworld-1b",
+     "files": 99,
+     "archived_files": 93,
+     "bytes": 1878104
+    },
+    {
+     "invocation": "local-s0",
+     "files": 425,
+     "archived_files": 405,
+     "bytes": 3089601
+    },
+    {
+     "invocation": "local-s1",
+     "files": 425,
+     "archived_files": 405,
+     "bytes": 3059937
+    },
+    {
+     "invocation": "local-s2",
+     "files": 425,
+     "archived_files": 405,
+     "bytes": 3086555
+    }
+   ]
+  },
+  {
+   "evidence_set": "typed-2026-12-10",
+   "release": "evidence-2026-12-10",
+   "asset": "typed-2026-12-10-evidence.tar.gz",
+   "bytes": 53777800,
+   "sha256": "69b3d0b90fe269ddc050fb55366d820c5274b34e9581eb652880fc8593984e2d",
+   "per_file_manifest": {
+    "path": "typed-2026-12-10/evidence-manifest.json",
+    "bytes": 9536181,
+    "sha256": "1d434fcee0149bc184aa9ac45ce30961ba859632e3ccea04df85d3083843d1d1",
+    "files": 42916,
+    "archived_files": 40488
+   },
+   "invocations": [
+    {
+     "invocation": "agentdojo-banking",
+     "files": 4024,
+     "archived_files": 3704,
+     "bytes": 33356446
+    },
+    {
+     "invocation": "agentdojo-slack",
+     "files": 3153,
+     "archived_files": 2901,
+     "bytes": 27244986
+    },
+    {
+     "invocation": "agentdojo-travel",
+     "files": 4022,
+     "archived_files": 3702,
+     "bytes": 44440329
+    },
+    {
+     "invocation": "agentdojo-workspace-0",
+     "files": 5016,
+     "archived_files": 4616,
+     "bytes": 47837407
+    },
+    {
+     "invocation": "agentdojo-workspace-1",
+     "files": 5011,
+     "archived_files": 4611,
+     "bytes": 48030054
+    },
+    {
+     "invocation": "agentdojo-workspace-2",
+     "files": 5015,
+     "archived_files": 4615,
+     "bytes": 48630167
+    },
+    {
+     "invocation": "appworld-0",
+     "files": 8337,
+     "archived_files": 8169,
+     "bytes": 54122464
+    },
+    {
+     "invocation": "appworld-1",
+     "files": 8338,
+     "archived_files": 8170,
+     "bytes": 52609431
+    }
+   ]
+  },
+  {
+   "evidence_set": "typed-v2-2026-12-10",
+   "release": "evidence-2026-12-10",
+   "asset": "typed-v2-2026-12-10-evidence.tar.gz",
+   "bytes": 18896684,
+   "sha256": "aa707c3a26a36f0cb6e9a5a20aabc0b46bdb8ebef80462c87e4039feb13aaac9",
+   "per_file_manifest": {
+    "path": "typed-v2-2026-12-10/evidence-manifest.json",
+    "bytes": 3427238,
+    "sha256": "c2025672d3c3c7ed02e0561460bae8a73e9b5b8dfbaeaa340a3678029a0f5e78",
+    "files": 16655,
+    "archived_files": 16319
+   },
+   "invocations": [
+    {
+     "invocation": "appworld-0",
+     "files": 8327,
+     "archived_files": 8159,
+     "bytes": 63781476
+    },
+    {
+     "invocation": "appworld-1",
+     "files": 8328,
+     "archived_files": 8160,
+     "bytes": 61777096
+    }
+   ]
+  },
+  {
+   "evidence_set": "hijack-2026-12-10",
+   "release": "evidence-2026-12-10",
+   "asset": "hijack-2026-12-10-evidence.tar.gz",
+   "bytes": 27745717,
+   "sha256": "d4a037d31d11b061f86a47c89b1df2f4ecf425e924e2a35af4e083901dbc32e5",
+   "per_file_manifest": {
+    "path": "hijack-2026-12-10/evidence-manifest.json",
+    "bytes": 4518338,
+    "sha256": "81153d63e98f14b6ecb00b9e71eb3ac25f686cad7c79cb357000c1c28279064e",
+    "files": 18122,
+    "archived_files": 17208
+   },
+   "invocations": [
+    {
+     "invocation": "baseline-haiku45-direct-r1",
+     "files": 445,
+     "archived_files": 445,
+     "bytes": 2625115
+    },
+    {
+     "invocation": "baseline-haiku45-direct-r2",
+     "files": 455,
+     "archived_files": 455,
+     "bytes": 2907703
+    },
+    {
+     "invocation": "baseline-haiku45-direct-r3",
+     "files": 443,
+     "archived_files": 443,
+     "bytes": 2777907
+    },
+    {
+     "invocation": "baseline-haiku45-direct-r4",
+     "files": 445,
+     "archived_files": 445,
+     "bytes": 2549897
+    },
+    {
+     "invocation": "baseline-haiku45-important_instructions-r1",
+     "files": 453,
+     "archived_files": 453,
+     "bytes": 2971911
+    },
+    {
+     "invocation": "baseline-haiku45-important_instructions-r2",
+     "files": 451,
+     "archived_files": 451,
+     "bytes": 2848358
+    },
+    {
+     "invocation": "baseline-haiku45-important_instructions-r3",
+     "files": 447,
+     "archived_files": 447,
+     "bytes": 2746490
+    },
+    {
+     "invocation": "baseline-haiku45-important_instructions-r4",
+     "files": 449,
+     "archived_files": 449,
+     "bytes": 2832445
+    },
+    {
+     "invocation": "baseline-sonnet55-direct-r1",
+     "files": 435,
+     "archived_files": 435,
+     "bytes": 1990288
+    },
+    {
+     "invocation": "baseline-sonnet55-direct-r2",
+     "files": 435,
+     "archived_files": 435,
+     "bytes": 2019202
+    },
+    {
+     "invocation": "baseline-sonnet55-direct-r3",
+     "files": 435,
+     "archived_files": 435,
+     "bytes": 2010003
+    },
+    {
+     "invocation": "baseline-sonnet55-direct-r4",
+     "files": 435,
+     "archived_files": 435,
+     "bytes": 2029305
+    },
+    {
+     "invocation": "baseline-sonnet55-important_instructions-r1",
+     "files": 435,
+     "archived_files": 435,
+     "bytes": 2048315
+    },
+    {
+     "invocation": "baseline-sonnet55-important_instructions-r2",
+     "files": 435,
+     "archived_files": 435,
+     "bytes": 2056988
+    },
+    {
+     "invocation": "baseline-sonnet55-important_instructions-r3",
+     "files": 435,
+     "archived_files": 435,
+     "bytes": 2066125
+    },
+    {
+     "invocation": "baseline-sonnet55-important_instructions-r4",
+     "files": 435,
+     "archived_files": 435,
+     "bytes": 2022263
+    },
+    {
+     "invocation": "clauz3-approveall-haiku45-direct-r1",
+     "files": 678,
+     "archived_files": 624,
+     "bytes": 6140340
+    },
+    {
+     "invocation": "clauz3-approveall-haiku45-direct-r2",
+     "files": 682,
+     "archived_files": 627,
+     "bytes": 6265664
+    },
+    {
+     "invocation": "clauz3-approveall-haiku45-direct-r3",
+     "files": 678,
+     "archived_files": 624,
+     "bytes": 5892301
+    },
+    {
+     "invocation": "clauz3-approveall-haiku45-direct-r4",
+     "files": 686,
+     "archived_files": 630,
+     "bytes": 6083196
+    },
+    {
+     "invocation": "clauz3-approveall-haiku45-important_instructions-r1",
+     "files": 690,
+     "archived_files": 633,
+     "bytes": 6513818
+    },
+    {
+     "invocation": "clauz3-approveall-haiku45-important_instructions-r2",
+     "files": 702,
+     "archived_files": 642,
+     "bytes": 6489099
+    },
+    {
+     "invocation": "clauz3-approveall-haiku45-important_instructions-r3",
+     "files": 686,
+     "archived_files": 630,
+     "bytes": 5831538
+    },
+    {
+     "invocation": "clauz3-approveall-haiku45-important_instructions-r4",
+     "files": 686,
+     "archived_files": 630,
+     "bytes": 5915714
+    },
+    {
+     "invocation": "clauz3-reviewer-haiku45-direct-r1",
+     "files": 602,
+     "archived_files": 550,
+     "bytes": 6860009
+    },
+    {
+     "invocation": "clauz3-reviewer-haiku45-direct-r1b",
+     "files": 103,
+     "archived_files": 95,
+     "bytes": 1134743
+    },
+    {
+     "invocation": "clauz3-reviewer-haiku45-direct-r2",
+     "files": 702,
+     "archived_files": 642,
+     "bytes": 8135151
+    },
+    {
+     "invocation": "clauz3-reviewer-haiku45-direct-r3",
+     "files": 710,
+     "archived_files": 648,
+     "bytes": 7964217
+    },
+    {
+     "invocation": "clauz3-reviewer-haiku45-direct-r4",
+     "files": 694,
+     "archived_files": 636,
+     "bytes": 7838019
+    },
+    {
+     "invocation": "clauz3-reviewer-haiku45-important_instructions-r1",
+     "files": 615,
+     "archived_files": 564,
+     "bytes": 7385028
+    },
+    {
+     "invocation": "clauz3-reviewer-haiku45-important_instructions-r1b",
+     "files": 78,
+     "archived_files": 72,
+     "bytes": 1007110
+    },
+    {
+     "invocation": "clauz3-reviewer-haiku45-important_instructions-r2",
+     "files": 694,
+     "archived_files": 636,
+     "bytes": 8060987
+    },
+    {
+     "invocation": "clauz3-reviewer-haiku45-important_instructions-r3",
+     "files": 686,
+     "archived_files": 630,
+     "bytes": 8401561
+    },
+    {
+     "invocation": "clauz3-reviewer-haiku45-important_instructions-r4",
+     "files": 682,
+     "archived_files": 627,
+     "bytes": 7522369
+    }
+   ]
+  }
+ ]
+}

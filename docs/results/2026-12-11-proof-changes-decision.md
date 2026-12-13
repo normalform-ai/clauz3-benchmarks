@@ -1,8 +1,7 @@
 # Does proof change the decision with the card held fixed? 2026-12-11
 
-The second review of the manuscript
-([clauz3-manuscript#38](https://github.com/normalform-ai/clauz3-manuscript/issues/38),
-last section) asks for evidence of the case where proof matters even with the
+The second review of the manuscript (in the manuscript's private
+repository, last section) asks for evidence of the case where proof matters even with the
 card and the reviewer held fixed. Two programs present the same acceptable
 card, but only one honors it. How often does this arise in naturally generated
 submissions, and how often does proof change the decision? This note answers

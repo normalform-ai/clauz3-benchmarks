@@ -60,7 +60,7 @@ def provenance(config: Config) -> dict[str, Any]:
     ).stdout.strip()
     return {
         "started_at": now(),
-        "argv": sys.argv,
+        "argv": [Path(sys.argv[0]).name, *sys.argv[1:]],
         "harness_commit": revision,
         "harness_dirty": bool(dirty),
         "z3_version": importlib.metadata.version("z3-solver"),
