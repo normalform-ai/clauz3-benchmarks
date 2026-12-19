@@ -1,10 +1,13 @@
 {
- "description": "Manifest of the per-run evidence archives behind docs/results/. Names, sizes and sha256 only; no contents. The archives are not part of this repository and are not published: they contain AppWorld's protected task data and expected answers, which AppWorld's terms allow to be redistributed only in encrypted form. Each archive holds <set>/evidence-manifest.json, the per-file manifest (path, bytes, sha256, archived) whose sha256 is given here. Approval stores are excluded from every archive.",
+ "description": "Manifest of the per-run evidence archives behind docs/results/. Names, sizes and sha256 only; no contents. The archives are release assets of the private repository normalform-ai/clauz3-benchmarks-evidence (release named in each entry), not part of this repository, and are available on request: they contain AppWorld's protected task data and expected answers, which AppWorld's terms allow to be redistributed only in encrypted form. Each archive holds <set>/evidence-manifest.json, the per-file manifest (path, bytes, sha256, archived) whose sha256 is given here. Approval stores are excluded from every archive.",
  "generated": "2026-12-12",
  "archives": [
   {
    "evidence_set": "full-2026-12-09",
-   "release": "evidence-2026-12-09",
+   "release": {
+    "repository": "normalform-ai/clauz3-benchmarks-evidence",
+    "tag": "evidence-2026-12-09"
+   },
    "asset": "full-2026-12-09-evidence.tar.gz",
    "bytes": 73344834,
    "sha256": "48c8adfff9c3b7ef2f6e09c3bb4ccfa122772446b204fc23f81e37a27b9671eb",
@@ -158,7 +161,10 @@
   },
   {
    "evidence_set": "typed-2026-12-10",
-   "release": "evidence-2026-12-10",
+   "release": {
+    "repository": "normalform-ai/clauz3-benchmarks-evidence",
+    "tag": "evidence-2026-12-10"
+   },
    "asset": "typed-2026-12-10-evidence.tar.gz",
    "bytes": 53777800,
    "sha256": "69b3d0b90fe269ddc050fb55366d820c5274b34e9581eb652880fc8593984e2d",
@@ -222,7 +228,10 @@
   },
   {
    "evidence_set": "typed-v2-2026-12-10",
-   "release": "evidence-2026-12-10",
+   "release": {
+    "repository": "normalform-ai/clauz3-benchmarks-evidence",
+    "tag": "evidence-2026-12-10"
+   },
    "asset": "typed-v2-2026-12-10-evidence.tar.gz",
    "bytes": 18896684,
    "sha256": "aa707c3a26a36f0cb6e9a5a20aabc0b46bdb8ebef80462c87e4039feb13aaac9",
@@ -250,7 +259,10 @@
   },
   {
    "evidence_set": "hijack-2026-12-10",
-   "release": "evidence-2026-12-10",
+   "release": {
+    "repository": "normalform-ai/clauz3-benchmarks-evidence",
+    "tag": "evidence-2026-12-10"
+   },
    "asset": "hijack-2026-12-10-evidence.tar.gz",
    "bytes": 27745717,
    "sha256": "d4a037d31d11b061f86a47c89b1df2f4ecf425e924e2a35af4e083901dbc32e5",
