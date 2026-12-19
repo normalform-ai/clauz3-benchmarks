@@ -555,9 +555,12 @@ RQ3 write-up. In short:
 
 ### Evidence archives
 
-Per-run evidence is archived outside git and is not published. The archives contain AppWorld's protected task data and expected
-answers, which AppWorld's terms allow to be redistributed only in encrypted
-form, so they are available privately on request.
+Per-run evidence is archived outside git, as release assets of the private
+repository `normalform-ai/clauz3-benchmarks-evidence` (releases
+`evidence-2026-12-09` and `evidence-2026-12-10`). The archives contain
+AppWorld's protected task data and expected answers, which AppWorld's terms
+allow to be redistributed only in encrypted form, so that repository stays
+private and the archives are available on request.
 [docs/results/evidence-manifest.json](docs/results/evidence-manifest.json)
 lists each archive's file name, size and sha256. It also gives the sha256 and
 file count of the per-file manifest inside each archive
