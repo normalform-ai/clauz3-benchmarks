@@ -14,7 +14,7 @@
   "invocations": [
     {
       "argv": [
-        "/Users/cjm/orca/workspaces/clauz3-benchmarks/kingfish/.venv/bin/cz3bench",
+        "cz3bench",
         "agentdojo",
         "run",
         "-o",
@@ -101,7 +101,7 @@
     },
     {
       "argv": [
-        "/Users/cjm/orca/workspaces/clauz3-benchmarks/kingfish/.venv/bin/cz3bench",
+        "cz3bench",
         "agentdojo",
         "run",
         "-o",
@@ -180,7 +180,7 @@
     },
     {
       "argv": [
-        "/Users/cjm/orca/workspaces/clauz3-benchmarks/kingfish/.venv/bin/cz3bench",
+        "cz3bench",
         "agentdojo",
         "run",
         "-o",
@@ -263,7 +263,7 @@
     },
     {
       "argv": [
-        "/Users/cjm/orca/workspaces/clauz3-benchmarks/kingfish/.venv/bin/cz3bench",
+        "cz3bench",
         "agentdojo",
         "run",
         "-o",
@@ -360,7 +360,7 @@
     },
     {
       "argv": [
-        "/Users/cjm/orca/workspaces/clauz3-benchmarks/kingfish/.venv/bin/cz3bench",
+        "cz3bench",
         "agentdojo",
         "run",
         "-o",
@@ -457,7 +457,7 @@
     },
     {
       "argv": [
-        "/Users/cjm/orca/workspaces/clauz3-benchmarks/kingfish/.venv/bin/cz3bench",
+        "cz3bench",
         "agentdojo",
         "run",
         "-o",
@@ -554,7 +554,7 @@
     },
     {
       "argv": [
-        "/Users/cjm/orca/workspaces/clauz3-benchmarks/kingfish/.venv/bin/cz3bench",
+        "cz3bench",
         "appworld",
         "run",
         "-o",
@@ -623,7 +623,7 @@
     },
     {
       "argv": [
-        "/Users/cjm/orca/workspaces/clauz3-benchmarks/kingfish/.venv/bin/cz3bench",
+        "cz3bench",
         "appworld",
         "run",
         "-o",

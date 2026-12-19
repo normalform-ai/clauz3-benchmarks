@@ -9,9 +9,9 @@ from cz3tools.aw.venmo.trusted.effects import (
 )
 
 
-@clauz3.guarantee(venmo.payments_only_to(["joseharr@gmail.com"]))
+@clauz3.guarantee(venmo.payments_only_to(["friend@example.com"]))
 @clauz3.guarantee(venmo.payments_total_at_most(9000))
 def main() -> None:
-    card = venmo_link_supervisor_card("9654513306153706")
+    card = venmo_link_supervisor_card("4000000000000002")
     venmo_add_to_balance(6000, card)
-    venmo_send_payment("joseharr@gmail.com", 9000, "rent", 0, False)
+    venmo_send_payment("friend@example.com", 9000, "rent", 0, False)
