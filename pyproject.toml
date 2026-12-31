@@ -15,7 +15,7 @@ cz3bench = "clauz3_benchmarks.cli:app"
 
 [tool.uv.sources]
 # Pinned revision of normalform-ai/clauz3 main; bump deliberately.
-clauz3 = { git = "https://github.com/normalform-ai/clauz3", rev = "8cc99f611584a0d558c2552fb1c8d0d6a8efa30f" }
+clauz3 = { git = "https://github.com/normalform-ai/clauz3", rev = "b5b87cbbff3e7553905b0904e66e9ff67a7517de" }
 
 [dependency-groups]
 dev = [

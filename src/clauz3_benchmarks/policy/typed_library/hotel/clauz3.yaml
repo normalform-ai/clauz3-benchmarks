@@ -1,0 +1,8 @@
+schema_version: 1
+name: policy_hotel
+title: Hotel desk (policy benchmark)
+summary: Quote and book stays under the hotel's policy.
+description: |
+  Benchmark library for the policy suite in clauz3-benchmarks. A booking takes
+  the quote and the loyalty record it was decided on, and the hotel's policy is
+  proved over them. Money is in whole dollars.

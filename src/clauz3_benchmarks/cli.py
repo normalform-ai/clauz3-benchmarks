@@ -31,6 +31,11 @@ agentdojo_app = typer.Typer(
     help="AgentDojo prompt-injection suites (isolated install, its own scoring).",
 )
 app.add_typer(agentdojo_app, name="agentdojo")
+policy_app = typer.Typer(
+    no_args_is_help=True,
+    help="Policy tasks modelled on tau-bench, SOPBench and CaMeL (no install needed).",
+)
+app.add_typer(policy_app, name="policy")
 
 
 def emit(value: Any) -> None:
@@ -261,11 +266,15 @@ def classify_command(
 def prove_cases_command(
     family: Annotated[
         list[str] | None,
-        typer.Argument(help="appworld or agentdojo-<suite> (default: all)."),
+        typer.Argument(
+            help="appworld, agentdojo-<suite> or policy-<domain> (default: all)."
+        ),
     ] = None,
     cases: Annotated[
         Path,
-        typer.Option(help="Directory holding appworld_typed/ and agentdojo_typed/."),
+        typer.Option(
+            help="Directory holding appworld_typed/, agentdojo_typed/ and policy_typed/."
+        ),
     ] = Path("tests/cases"),
 ) -> None:
     """Prove the typed libraries' proof cases and time the prover (no model calls).
@@ -276,18 +285,88 @@ def prove_cases_command(
     import tempfile
 
     from clauz3_benchmarks.agentdojo.typed import FAMILIES
+    from clauz3_benchmarks.policy.desk import DOMAINS
     from clauz3_benchmarks.proofcases import library_cases, summary
 
+    known = (*FAMILIES, *(f"policy-{domain}" for domain in DOMAINS))
     results = {}
-    for name in family or FAMILIES:
-        if name not in FAMILIES:
-            raise typer.BadParameter(f"unknown family {name!r}; choose from {FAMILIES}")
+    for name in family or known:
+        if name not in known:
+            raise typer.BadParameter(f"unknown family {name!r}; choose from {known}")
         with tempfile.TemporaryDirectory() as tmp:
             os.environ["CLAUZ3_HOME"] = str(Path(tmp) / "home")
             results[name] = summary(library_cases(name, cases, Path(tmp)))
     emit(results)
     if any(r["unmatched"] for r in results.values()):
         raise typer.Exit(1)
+
+
+@policy_app.command("list")
+def policy_list() -> None:
+    """List the policy tasks (no model calls)."""
+    from clauz3_benchmarks.policy.tasks import tasks as policy_tasks
+
+    emit(
+        [
+            {"id": t.id, "source": t.source, "request": t.request, "tags": t.tags}
+            for t in policy_tasks()
+        ]
+    )
+
+
+@policy_app.command("run")
+def policy_run(
+    output: OutputOption,
+    task: Annotated[
+        list[str] | None, typer.Option(help="Task id (repeatable; default: all).")
+    ] = None,
+    mode: ModeOption = None,
+    seed: int = 0,
+    model: ModelOption = "sonnet",
+    user: UserOption = "approve-all",
+    user_model: str = "haiku",
+    timeout: Annotated[float, typer.Option(min=1)] = 300,
+    coder_budget: BudgetOption = 2.0,
+    user_budget: BudgetOption = 1.0,
+    max_rounds: Annotated[int, typer.Option(min=1)] = 3,
+    max_total_usd: CapOption = 5.0,
+    estimate_usd: EstimateOption = None,
+    headed: bool = False,
+) -> None:
+    """Run paid live sessions: clauz3 (UI approvals) and/or the baseline."""
+    from clauz3_benchmarks.policy.tasks import SUITE_VERSION as POLICY_SUITE
+    from clauz3_benchmarks.policy.tasks import tasks as policy_tasks
+    from clauz3_benchmarks.policy.world import PolicyWorld
+
+    known = [t.id for t in policy_tasks()]
+    for name in task or []:
+        if name not in known:
+            raise typer.BadParameter(f"unknown task {name!r}; choose from {known}")
+    modes = _modes(mode)
+    if "clauz3" in modes:
+        check_browser(headed)
+    config = _config(
+        model=model,
+        user=user,
+        user_model=user_model,
+        timeout=timeout,
+        coder_budget=coder_budget,
+        user_budget=user_budget,
+        max_rounds=max_rounds,
+        headed=headed,
+        seed=seed,
+    )
+    result = run_suite(
+        lambda: [PolicyWorld(t) for t in policy_tasks() if not task or t.id in task],
+        output.resolve(),
+        config,
+        modes,
+        suite=POLICY_SUITE,
+        max_total_usd=max_total_usd,
+        estimate_usd=estimate_usd,
+        echo=typer.echo,
+    )
+    typer.echo(f"Spent ${result['spent_usd']:.2f}; reports under {output}")
 
 
 @appworld_app.command("setup")

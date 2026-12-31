@@ -1,0 +1,8 @@
+schema_version: 1
+name: policy_retail
+title: Shop desk (policy benchmark)
+summary: Look up orders, cancel them and accept returns under the shop's policy.
+description: |
+  Benchmark library for the policy suite in clauz3-benchmarks. Lookups return
+  sealed rows; a write takes the rows it was decided on, and the shop's policy
+  is proved over them. Money is in integer cents.
