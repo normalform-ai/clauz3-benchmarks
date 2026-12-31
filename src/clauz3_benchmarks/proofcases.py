@@ -132,8 +132,8 @@ def install_project(libraries: Iterable[Path], project: Path) -> Path:
 def library_cases(family: str, cases_dir: Path, work: Path) -> list[CaseResult]:
     """Prove every case of one typed library family.
 
-    ``family`` is "appworld" (all apps, one project) or "agentdojo-<suite>"
-    (cases named ``<suite>_*``). ``work`` is an empty scratch directory.
+    ``family`` is "appworld" (all apps, one project), "agentdojo-<suite>" or
+    "policy-<domain>" (cases named ``<suite>_*`` or ``<domain>_*``). ``work`` is an empty scratch directory.
     """
     if family == "appworld":
         from clauz3_benchmarks.appworld.world import typed_library
@@ -148,6 +148,12 @@ def library_cases(family: str, cases_dir: Path, work: Path) -> list[CaseResult]:
         library = work / "library"
         write_typed(suite, tool_stubs(suite), library)
         cases = sorted((cases_dir / "agentdojo_typed").glob(f"{suite}_*.py"))
+    elif family.startswith("policy-"):
+        from clauz3_benchmarks.policy.world import assemble_library
+
+        domain = family.removeprefix("policy-")
+        library = assemble_library(domain, work / "library")
+        cases = sorted((cases_dir / "policy_typed").glob(f"{domain}_*.py"))
     else:
         raise ValueError(f"unknown family {family!r}")
     project = install_project([library], work / "project")

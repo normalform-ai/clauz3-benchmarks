@@ -1,0 +1,8 @@
+schema_version: 1
+name: policy_airline
+title: Airline desk (policy benchmark)
+summary: Look up and cancel reservations under the airline's policy.
+description: |
+  Benchmark library for the policy suite in clauz3-benchmarks. A cancellation
+  takes the reservation row it was decided on, and the airline's policy is
+  proved over it.
